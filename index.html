@@ -397,7 +397,7 @@ let PROFILE = null, USER = null, M = null, MID = null, unsub = null, VIEWTAB = '
 const params = new URLSearchParams(location.search);
 const viewId = params.get('m');
 function setWho() {
-  $('who').innerHTML = USER ? `<a href="#" id="prof" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none">${PROFILE ? avatar(PROFILE.photo, PROFILE.name) : ''}<span class="small" style="opacity:.85">${esc(PROFILE?.name || USER.displayName || USER.email || USER.phoneNumber || '')}</span></a><button class="btn w sm" id="out">Log out</button>` : (viewId ? '' : `<button class="btn l sm" id="in">Scorer login</button>`);
+  $('who').innerHTML = USER ? `<a href="#" id="prof" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none">${PROFILE ? avatar(PROFILE.photo, PROFILE.name) : ''}<span class="small" style="opacity:.85">${esc(PROFILE?.name || USER.displayName || USER.email || USER.phoneNumber || '')}</span></a>${ISADMIN ? '<a class="btn l sm" href="?admin=1">⭐ Admin</a>' : ''}<button class="btn w sm" id="out">Log out</button>` : (viewId ? '' : `<button class="btn l sm" id="in">Scorer login</button>`);
   if ($('out')) $('out').onclick = () => signOut(auth);
   if ($('prof')) $('prof').onclick = e => { e.preventDefault(); if (PROFILE) { stop(); MID = null; profileForm(true); } };
   if ($('in')) $('in').onclick = login;
@@ -437,8 +437,9 @@ function profileForm(edit) {
     <form id="pfF"><div class="row" style="margin:12px 0"><span id="pfAv">${avatar(photo, p.name || USER.displayName, 1)}</span><label class="btn ghost sm" style="margin:0;color:var(--ink);text-transform:none;letter-spacing:0">📷 ${photo ? 'Change' : 'Add'} photo<input type="file" id="pfPh" accept="image/*" hidden></label></div>
       <label for="pfN">Your name</label><input id="pfN" required maxlength="40" value="${esc(p.name || USER.displayName || '')}">
       <div class="grid2"><div><label for="pfM">Mobile</label><input id="pfM" required inputmode="tel" maxlength="10" pattern="[6-9][0-9]{9}" value="${esc(p.mobile || (USER.phoneNumber || '').replace('+91', ''))}"></div><div><label for="pfE">Email</label><input id="pfE" type="email" value="${esc(p.email || USER.email || '')}"></div></div>
-      <div class="grid2"><div><label for="pfO">Team / club / organisation</label><input id="pfO" required maxlength="50" value="${esc(p.org || '')}" placeholder="e.g. Sector 56 Cricket Club"></div><div><label for="pfC">City</label><input id="pfC" required maxlength="40" value="${esc(p.city || '')}" placeholder="e.g. Gurugram"></div></div>
-      <label for="pfR">You are</label><select id="pfR">${['Organiser', 'Team captain', 'Scorer', 'Player'].map(r => `<option ${r === p.role ? 'selected' : ''}>${r}</option>`).join('')}</select>
+      <div class="grid2"><div><label for="pfO">Team / club / organisation</label><input id="pfO" required maxlength="50" value="${esc(p.org || (ISADMIN ? 'CrickSetu' : ''))}" placeholder="e.g. Sector 56 Cricket Club"></div><div><label for="pfC">City</label><input id="pfC" required maxlength="40" value="${esc(p.city || (ISADMIN ? 'Gurugram' : ''))}" placeholder="e.g. Gurugram"></div></div>
+      <label for="pfR">You are</label><select id="pfR">${(ISADMIN ? ['Admin (CrickSetu)'] : []).concat(['Organiser', 'Team captain', 'Scorer', 'Player']).map(r => `<option ${r === p.role || (ISADMIN && !p.role && r.startsWith('Admin')) ? 'selected' : ''}>${r}</option>`).join('')}</select>
+      ${ISADMIN ? '<p class="small" style="margin-top:8px;color:var(--g);font-weight:700">⭐ You are logged in as CrickSetu admin. After saving, use "Manage sponsors" on the home page.</p>' : ''}
       <div class="row" style="margin-top:16px"><button class="btn g" type="submit">${edit ? 'Save' : 'Continue'}</button>${edit ? '<a class="btn ghost" href="?">Cancel</a>' : ''}</div></form></div>`;
   $('pfPh').onchange = async e => { try { photo = await photoData(e.target.files[0], 256); $('pfAv').innerHTML = avatar(photo, '', 1); } catch (x) { toast(x.message); } };
   $('pfF').onsubmit = async e => {
