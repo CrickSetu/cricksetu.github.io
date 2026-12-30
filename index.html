@@ -186,12 +186,20 @@ td .how{display:block;font-size:.76rem;color:var(--muted)}
 .info td{text-align:left}.info td:first-child{color:var(--muted);width:38%}
 @media (max-width:640px){.sc td.hw,.sc th.hw{display:none}.sc td.nm .how{display:block}.sq{grid-template-columns:1fr}}
 @media (min-width:641px){.sc td.nm .how{display:none}}
+.search{padding:16px}
+.sbox{display:flex;gap:8px}
+.sbox input{flex:1;font-size:1rem}
+.sfil{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.sfil button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;color:var(--ink)}
+.sfil button.on{background:var(--g);border-color:var(--g);color:#fff}
+.sfil .pl{background:#fff5f5;border-color:#fadede;color:var(--g)}
+.dist{font-size:.75rem;font-weight:700;color:var(--g);background:#fff1f1;border-radius:999px;padding:2px 8px;margin-left:6px}
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
 @media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}.board .big{font-size:2.9rem}th,td{padding:7px 4px;font-size:.82rem}}
 </style>
 </head>
 <body>
-<header><div class="nav"><a class="logo" href="./"><svg class="lball" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#c8161d"/><stop offset="1" stop-color="#6e0a10"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#lg)"/><path d="M14 22 Q50 50 14 78" fill="none" stroke="#f6e7c8" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/><path d="M86 22 Q50 50 86 78" fill="none" stroke="#f6e7c8" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/><text x="50" y="57" text-anchor="middle" font-family="'Barlow Condensed',Inter,sans-serif" font-weight="800" font-size="19" fill="#fff" letter-spacing=".3">CrickSetu</text><ellipse cx="34" cy="26" rx="14" ry="7" fill="#fff" opacity=".22" transform="rotate(-25 34 26)"/></svg><span>Crick<b>Setu</b></span></a><div class="who" id="who"></div></div></header>
+<header><div class="nav"><a class="logo" href="?"><svg class="lball" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#c8161d"/><stop offset="1" stop-color="#6e0a10"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#lg)"/><path d="M14 22 Q50 50 14 78" fill="none" stroke="#f6e7c8" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/><path d="M86 22 Q50 50 86 78" fill="none" stroke="#f6e7c8" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/><text x="50" y="57" text-anchor="middle" font-family="'Barlow Condensed',Inter,sans-serif" font-weight="800" font-size="19" fill="#fff" letter-spacing=".3">CrickSetu</text><ellipse cx="34" cy="26" rx="14" ry="7" fill="#fff" opacity=".22" transform="rotate(-25 34 26)"/></svg><span>Crick<b>Setu</b></span></a><div class="who" id="who"></div></div></header>
 <nav id="ticker"></nav>
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <footer>CrickSetu · Live cricket scoring · by Purushotam Bhardwaj</footer>
@@ -213,7 +221,7 @@ const LOGIN = { google: true, phone: false };
 /* =============================================================== */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, RecaptchaVerifier, signInWithPhoneNumber } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, deleteDoc, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, deleteDoc, increment, getDocs, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(fb);
 const $ = id => document.getElementById(id);
@@ -421,7 +429,7 @@ function profileForm(edit) {
       <div class="grid2"><div><label for="pfM">Mobile</label><input id="pfM" required inputmode="tel" maxlength="10" pattern="[6-9][0-9]{9}" value="${esc(p.mobile || (USER.phoneNumber || '').replace('+91', ''))}"></div><div><label for="pfE">Email</label><input id="pfE" type="email" value="${esc(p.email || USER.email || '')}"></div></div>
       <div class="grid2"><div><label for="pfO">Team / club / organisation</label><input id="pfO" required maxlength="50" value="${esc(p.org || '')}" placeholder="e.g. Sector 56 Cricket Club"></div><div><label for="pfC">City</label><input id="pfC" required maxlength="40" value="${esc(p.city || '')}" placeholder="e.g. Gurugram"></div></div>
       <label for="pfR">You are</label><select id="pfR">${['Organiser', 'Team captain', 'Scorer', 'Player'].map(r => `<option ${r === p.role ? 'selected' : ''}>${r}</option>`).join('')}</select>
-      <div class="row" style="margin-top:16px"><button class="btn g" type="submit">${edit ? 'Save' : 'Continue'}</button>${edit ? '<a class="btn ghost" href="./">Cancel</a>' : ''}</div></form></div>`;
+      <div class="row" style="margin-top:16px"><button class="btn g" type="submit">${edit ? 'Save' : 'Continue'}</button>${edit ? '<a class="btn ghost" href="?">Cancel</a>' : ''}</div></form></div>`;
   $('pfPh').onchange = async e => { try { photo = await photoData(e.target.files[0], 256); $('pfAv').innerHTML = avatar(photo, '', 1); } catch (x) { toast(x.message); } };
   $('pfF').onsubmit = async e => {
     e.preventDefault(); const btn = e.target.querySelector('button'); btn.disabled = true;
@@ -433,37 +441,92 @@ function profileForm(edit) {
 }
 
 /* ================= HOME ================= */
+/* ================= SEARCH (team / player / place / near me) ================= */
+let ALL = null, SQ = '', SF = 'all', NEAR = null, allLoading = false;
+const PLACES = ['Gurugram', 'Rewari', 'Faridabad', 'Delhi', 'Kotla'];
+const norm = s => String(s || '').toLowerCase().replace(/gurgaon/g, 'gurugram').replace(/arun jaitley|feroz shah kotla|ferozshah kotla/g, 'kotla');
+async function loadAll() {
+  if (ALL || allLoading) return; allLoading = true;
+  try { const s = await getDocs(query(collection(db, 'matches'), orderBy('createdAt', 'desc'), limit(300))); ALL = s.docs.map(d => Object.assign({ id: d.id }, d.data())); }
+  catch (e) { ALL = [...LIVE, ...LIST]; }
+  allLoading = false; drawResults();
+}
+function kmTo(m) { if (!NEAR || !m.loc) return 1e9; const r = x => x * Math.PI / 180, a = Math.sin(r(m.loc.lat - NEAR.lat) / 2) ** 2 + Math.cos(r(NEAR.lat)) * Math.cos(r(m.loc.lat)) * Math.sin(r(m.loc.lng - NEAR.lng) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); }
+function searchHTML() {
+  return `<div class="card search"><div class="sbox"><input id="q" type="search" placeholder="Search team, player, ground or city…" value="${esc(SQ)}" autocomplete="off"><button class="btn l sm" id="nearB">📍 Near me</button></div>
+    <div class="sfil">${[['all', 'All'], ['team', 'Team'], ['player', 'Player'], ['place', 'Place']].map(([k, n]) => `<button data-sf="${k}" class="${SF === k ? 'on' : ''}">${n}</button>`).join('')}<span style="width:8px"></span>${PLACES.map(p => `<button class="pl" data-pl="${p}">${p === 'Kotla' ? 'Delhi Kotla' : p}</button>`).join('')}</div>
+    <div id="res" class="mlist"></div></div>`;
+}
+function drawResults() {
+  const box = $('res'); if (!box) return;
+  if (!SQ && !NEAR) { box.innerHTML = ''; return; }
+  if (!ALL) { box.innerHTML = '<div class="empty small">Searching…</div>'; return; }
+  const q = norm(SQ).trim();
+  let list = ALL.filter(m => {
+    if (!q) return true;
+    const teams = norm(m.teams.A.name + ' ' + m.teams.B.name + ' ' + m.teams.A.short + ' ' + m.teams.B.short);
+    const players = norm([...m.teams.A.players, ...m.teams.B.players].join(' '));
+    const place = norm([m.venue, m.city].join(' '));
+    const other = norm([m.title, m.ownerOrg, m.ownerName].join(' '));
+    return SF === 'team' ? teams.includes(q) : SF === 'player' ? players.includes(q) : SF === 'place' ? place.includes(q) : (teams + ' ' + players + ' ' + place + ' ' + other).includes(q);
+  });
+  if (NEAR) list = list.filter(m => kmTo(m) <= 50).sort((a, b) => kmTo(a) - kmTo(b));
+  box.innerHTML = `<p class="small muted" style="margin:8px 0 2px">${list.length} match${list.length === 1 ? '' : 'es'} found${NEAR ? ' within 50 km of you' : ''}${NEAR ? ' · <a href="#" id="nearX">clear</a>' : ''}</p>` + (list.length ? list.slice(0, 40).map(m => mItem(m, NEAR ? kmTo(m) : null)).join('') : `<div class="empty small">No matches found.${NEAR ? ' Only matches saved with a ground location show up in Near me.' : ''}</div>`);
+  if ($('nearX')) $('nearX').onclick = e => { e.preventDefault(); NEAR = null; drawResults(); };
+}
+function bindSearch() {
+  const q = $('q'); if (!q) return;
+  let t; q.oninput = () => { SQ = q.value; loadAll(); clearTimeout(t); t = setTimeout(drawResults, 150); };
+  q.onfocus = loadAll;
+  document.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { SF = b.dataset.sf; document.querySelectorAll('[data-sf]').forEach(x => x.classList.toggle('on', x === b)); loadAll(); drawResults(); });
+  document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { SQ = b.dataset.pl; SF = 'place'; q.value = b.dataset.pl === 'Kotla' ? 'Kotla' : b.dataset.pl; document.querySelectorAll('[data-sf]').forEach(x => x.classList.toggle('on', x.dataset.sf === 'place')); loadAll(); drawResults(); });
+  $('nearB').onclick = () => {
+    if (!navigator.geolocation) return toast('Location is not available on this device');
+    toast('Finding your location…');
+    navigator.geolocation.getCurrentPosition(p => { NEAR = { lat: p.coords.latitude, lng: p.coords.longitude }; loadAll(); drawResults(); }, () => toast('Please allow location to see matches near you'), { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  };
+  drawResults();
+}
+
 function home() {
+  const typing = document.activeElement && document.activeElement.id === 'q', caret = typing ? document.activeElement.selectionStart : 0;
   stop(); MID = null; M = null; drawTicker();
   const app = $('app');
-  const liveList = LIVE.length ? LIVE.map(mItem).join('') : '<div class="empty small">No live matches right now.</div>';
+  const liveList = LIVE.length ? LIVE.map(m => mItem(m)).join('') : '<div class="empty small">No live matches right now.</div>';
   if (USER && !PROFILE) return profileForm(false);
   if (!USER) {
     app.innerHTML = `<div class="hero"><h1>Score every ball.<br><b>Share it live.</b></h1><p>CrickSetu turns your phone into a scoreboard. Ball-by-ball scoring, live link for everyone, full scorecard and automatic Man of the Match.</p><button class="btn l" id="in2">Start scoring – it's free</button><p class="small" style="margin-top:10px;color:var(--muted)">Watching a match? Just open the live link – no login needed.</p></div>
+      ${searchHTML()}
       <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>`;
-    $('in2').onclick = login; return;
+    $('in2').onclick = login; bindSearch(); if (typing) { $('q').focus(); $('q').setSelectionRange(caret, caret); } return;
   }
   app.innerHTML = `<div class="hero"><h1>Ready for the <b>next match?</b></h1><p>Create a match, add both teams and start scoring. Share the live link on WhatsApp.</p><button class="btn l" id="newM">+ New match</button></div>
-    <div class="card"><h3>My matches</h3><div class="mlist">${LIST.length ? LIST.map(mItem).join('') : '<div class="empty small">No matches yet.</div>'}</div></div>
+    ${searchHTML()}
+    <div class="card"><h3>My matches</h3><div class="mlist">${LIST.length ? LIST.map(m => mItem(m)).join('') : '<div class="empty small">No matches yet.</div>'}</div></div>
     <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>`;
-  $('newM').onclick = newMatchForm;
+  $('newM').onclick = newMatchForm; bindSearch(); if (typing) { $('q').focus(); $('q').setSelectionRange(caret, caret); }
 }
-function mItem(m) {
+function mItem(m, km) {
   const sc = m.innings.map((inn, i) => { const s = inningsStats(m, i); return `${esc(team(m, inn.bat).short)} ${s.runs}/${s.wkts} (${ov(s.legal)})`; }).join(' · ');
-  return `<a class="m" href="?m=${esc(m.id)}"><div><b>${esc(m.teams.A.name)} vs ${esc(m.teams.B.name)}</b><div class="small muted">${esc(m.title || '')}${m.venue ? ' · ' + esc(m.venue) : ''} · ${m.overs} overs</div><div class="small">${sc || 'Not started'}</div></div><span class="pill ${m.status === 'live' ? 'live' : m.status === 'done' ? 'done' : ''}">${m.status === 'live' ? 'Live' : m.status === 'done' ? 'Result' : 'Setup'}</span></a>`;
+  return `<a class="m" href="?m=${esc(m.id)}"><div><b>${esc(m.teams.A.name)} vs ${esc(m.teams.B.name)}</b><div class="small muted">${esc(m.title || '')}${m.venue ? ' · ' + esc(m.venue) : ''}${m.city ? ' · ' + esc(m.city) : ''} · ${m.overs} overs${km != null && km < 1e8 ? `<span class="dist">${km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km'}</span>` : ''}</div><div class="small">${sc || 'Not started'}</div></div><span class="pill ${m.status === 'live' ? 'live' : m.status === 'done' ? 'done' : ''}">${m.status === 'live' ? 'Live' : m.status === 'done' ? 'Result' : 'Setup'}</span></a>`;
 }
 function newMatchForm() {
   $('app').innerHTML = `<h2>New match</h2>
   <form id="nmF">
     <div class="card"><div class="grid2"><div><label for="t_title">Match / tournament name</label><input id="t_title" placeholder="e.g. Society Premier League – Match 3"></div><div><label for="t_venue">Ground</label><input id="t_venue" placeholder="e.g. Sector 56 ground"></div></div>
+      <div class="grid2"><div><label for="t_city">City</label><input id="t_city" required maxlength="40" value="${esc(PROFILE?.city || '')}" placeholder="e.g. Gurugram"></div><div><label>Ground location (for "Near me")</label><button type="button" class="btn ghost" id="t_loc" style="width:100%">📍 Use my current location</button></div></div>
       <div class="grid2"><div><label for="t_ov">Overs per innings</label><input id="t_ov" type="number" min="1" max="50" value="10" required></div><div><label for="t_ps">Players per side</label><input id="t_ps" type="number" min="2" max="15" value="11" required></div></div></div>
     <div class="grid2">
       <div class="card"><label for="a_n">Team A name</label><input id="a_n" required maxlength="40" placeholder="e.g. Royal Strikers"><label for="a_p">Team A players (one per line)</label><textarea id="a_p" required placeholder="Rohit&#10;Aman&#10;Vikas&#10;…"></textarea></div>
       <div class="card"><label for="b_n">Team B name</label><input id="b_n" required maxlength="40" placeholder="e.g. Thunder XI"><label for="b_p">Team B players (one per line)</label><textarea id="b_p" required placeholder="Sunil&#10;Deepak&#10;Raj&#10;…"></textarea></div>
     </div>
     <div class="card"><div class="grid2"><div><label for="toss">Toss won by</label><select id="toss"><option value="A">Team A</option><option value="B">Team B</option></select></div><div><label for="dec">Elected to</label><select id="dec"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></div></div></div>
-    <div class="row"><button class="btn g" type="submit">Create match & start</button><a class="btn ghost" href="./">Cancel</a></div>
+    <div class="row"><button class="btn g" type="submit">Create match & start</button><a class="btn ghost" href="?">Cancel</a></div>
   </form>`;
+  let LOC = null;
+  $('t_loc').onclick = () => { if (!navigator.geolocation) return toast('Location not available'); $('t_loc').textContent = 'Getting location…';
+    navigator.geolocation.getCurrentPosition(p => { LOC = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) }; $('t_loc').textContent = '✓ Ground location saved'; $('t_loc').style.borderColor = 'var(--g)'; },
+      () => { $('t_loc').textContent = '📍 Use my current location'; toast('Please allow location (optional – you can skip it)'); }, { enableHighAccuracy: true, timeout: 15000 }); };
   const sync = () => { const a = $('a_n').value || 'Team A', b = $('b_n').value || 'Team B'; $('toss').options[0].text = a; $('toss').options[1].text = b; };
   $('a_n').oninput = sync; $('b_n').oninput = sync;
   $('nmF').onsubmit = async e => {
@@ -477,7 +540,7 @@ function newMatchForm() {
     const an = $('a_n').value.trim(), bn = $('b_n').value.trim();
     if (an.toLowerCase() === bn.toLowerCase()) return toast('Team names must be different');
     const toss = $('toss').value, dec = $('dec').value, bat = dec === 'bat' ? toss : otherKey(toss);
-    const m = { ownerId: USER.uid, ownerName: PROFILE.name, ownerOrg: PROFILE.org, ownerPhoto: await photoData64(PROFILE.photo), title: $('t_title').value.trim(), venue: $('t_venue').value.trim(), overs: +$('t_ov').value, perSide: +$('t_ps').value,
+    const m = { ownerId: USER.uid, ownerName: PROFILE.name, ownerOrg: PROFILE.org, ownerPhoto: await photoData64(PROFILE.photo), title: $('t_title').value.trim(), venue: $('t_venue').value.trim(), city: $('t_city').value.trim(), loc: LOC, overs: +$('t_ov').value, perSide: +$('t_ps').value,
       teams: { A: { name: an, short: short(an), players: A }, B: { name: bn, short: short(bn), players: B } },
       plan: 'free', toss: { winner: toss, decision: dec }, innings: [{ bat, balls: [], cur: null }], status: 'live', createdAt: now(), updatedAt: now() };
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
@@ -492,7 +555,7 @@ async function photoData64(src) { if (!src) return ''; try { const img = await n
 function openMatch(id) {
   stop(); MID = id; VIEWTAB = 'live'; SEEN = null; trackViews(id);
   unsub = onSnapshot(doc(db, 'matches', id), s => {
-    if (!s.exists()) { $('app').innerHTML = '<div class="empty">Match not found. <a href="./">Go home</a></div>'; return; }
+    if (!s.exists()) { $('app').innerHTML = '<div class="empty">Match not found. <a href="?">Go home</a></div>'; return; }
     M = Object.assign({ id: s.id }, s.data());
     checkFx(M);
     if (!$('dlg').classList.contains('on')) renderMatch();
@@ -632,7 +695,7 @@ function renderMatch() {
   if (VIEWTAB === 'comm') body = commentaryHTML();
   drawTicker();
   const T = [['info', 'Info'], ['live', scorer ? 'Score' : 'Live'], ['card', 'Scorecard'], ['squads', 'Squads'], ['overs', 'Overs'], ['comm', 'Commentary'], ['mom', 'Man of the Match']];
-  app.innerHTML = `<div class="small" style="margin-bottom:6px"><a href="./" style="color:var(--muted)">← All matches</a></div>
+  app.innerHTML = `<div class="small" style="margin-bottom:6px"><a href="?" style="color:var(--muted)">← All matches</a></div>
     ${headHTML()}
     <div class="mtabs">${T.map(([k, n]) => `<button data-t="${k}" class="${VIEWTAB === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${['live', 'info'].includes(VIEWTAB) ? boardHTML() : ''}
@@ -643,7 +706,7 @@ function renderMatch() {
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VIEWTAB = b.dataset.t; renderMatch(); });
   $('snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('cs_sound', SOUND_ON ? 'on' : 'off'); } catch (e) { } ac(); $('snd').textContent = SOUND_ON ? '🔊 Sound on' : '🔇 Sound off'; if (SOUND_ON) sound('four'); };
   $('cpy').onclick = async () => { try { await navigator.clipboard.writeText(link(M.id)); toast('Live link copied'); } catch (e) { toast(link(M.id)); } };
-  if ($('delM')) $('delM').onclick = () => dlg(`<h2>Delete this match?</h2><p class="muted">The scorecard and live link will stop working. This cannot be undone.</p><div class="row" style="margin-top:14px"><button class="btn red" id="delY">Delete match</button><button class="btn ghost" data-close>Cancel</button></div>`) || ($('delY').onclick = async () => { await deleteDoc(doc(db, 'matches', M.id)); closeDlg(); location.href = './'; });
+  if ($('delM')) $('delM').onclick = () => dlg(`<h2>Delete this match?</h2><p class="muted">The scorecard and live link will stop working. This cannot be undone.</p><div class="row" style="margin-top:14px"><button class="btn red" id="delY">Delete match</button><button class="btn ghost" data-close>Cancel</button></div>`) || ($('delY').onclick = async () => { await deleteDoc(doc(db, 'matches', M.id)); closeDlg(); location.href = '?'; });
   if ($('reopen')) $('reopen').onclick = () => save({ status: 'live', result: '', mom: '' });
   if (scorer) bindPad(s);
   if (scorer && !inn.cur && VIEWTAB === 'live') startInningsDlg();
@@ -696,8 +759,15 @@ function startInningsDlg() {
   dlg(`<h2>${k === 0 ? 'Start the match' : 'Start 2nd innings'}</h2>${k === 1 ? `<p class="muted">${esc(bt.name)} need <b>${target(M)}</b> to win in ${M.overs} overs.</p>` : ''}
     <label>Striker (${esc(bt.name)})</label>${pickList('pSt', avail)}<label>Non-striker</label>${pickList('pNs', avail)}<label>Opening bowler (${esc(bw.name)})</label>${pickList('pBw', bw.players)}
     <div class="row" style="margin-top:16px"><button class="btn g" id="go" disabled>Start scoring</button></div>`);
-  const chk = () => { $('go').disabled = !(st && ns && b && st !== ns); };
-  bindPick('pSt', n => { st = n; chk(); }); bindPick('pNs', n => { ns = n; chk(); }); bindPick('pBw', n => { b = n; chk(); });
+  const chk = () => {
+    // a batter picked as striker can't also be non-striker (and the other way round)
+    $('pNs').querySelectorAll('button').forEach(x => { x.disabled = x.dataset.n === st; x.style.opacity = x.disabled ? .35 : 1; });
+    $('pSt').querySelectorAll('button').forEach(x => { x.disabled = x.dataset.n === ns; x.style.opacity = x.disabled ? .35 : 1; });
+    const miss = !st ? 'Choose striker' : !ns ? 'Choose non-striker' : !b ? 'Choose opening bowler' : '';
+    $('go').disabled = !!miss; $('go').textContent = miss ? miss + ' ↑' : 'Start scoring ▶';
+  };
+  bindPick('pSt', n => { st = n; if (ns === n) ns = ''; chk(); }); bindPick('pNs', n => { ns = n; chk(); }); bindPick('pBw', n => { b = n; chk(); });
+  chk();
   $('go').onclick = () => { closeDlg(); setCur({ st, ns, bw: b }); };
 }
 function bowlerDlg(manual) {
