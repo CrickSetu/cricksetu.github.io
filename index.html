@@ -196,6 +196,14 @@ td .how{display:block;font-size:.76rem;color:var(--muted)}
 .dist{font-size:.75rem;font-weight:700;color:var(--g);background:#fff1f1;border-radius:999px;padding:2px 8px;margin-left:6px}
 .logo .wm{display:flex;flex-direction:column;line-height:1}
 .logo .wm small{font-family:Inter,sans-serif;font-size:.68rem;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-top:3px}
+.spon{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #f3d3d3;border-left:4px solid var(--g);border-radius:14px;padding:10px 12px;margin:0 0 12px;text-decoration:none;color:inherit}
+.spon img,.spon .sl{width:46px;height:46px;border-radius:10px;object-fit:contain;background:#fff5f5;flex:none;display:grid;place-items:center;font-weight:800;color:var(--g);font-size:1.2rem}
+.spon .st{flex:1;min-width:0}.spon .st small{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.spon .st b{display:block;font-size:1rem}.spon .st span{display:block;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spon .go{flex:none;font-size:.8rem;font-weight:800;color:#fff;background:var(--g);border-radius:999px;padding:6px 12px}
+.sponrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.sponrow .spon{margin:0}
+#fx .fxsp{position:absolute;left:0;right:0;bottom:3vh;text-align:center;color:#fff;font-weight:800;font-size:clamp(.9rem,3.6vw,1.2rem);letter-spacing:.03em;text-shadow:0 2px 8px rgba(0,0,0,.4);animation:fxbg 2s ease-out forwards;z-index:2}
+#fx .fxsp img{height:28px;vertical-align:middle;margin-right:8px;border-radius:6px;background:#fff;padding:2px}
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
 @media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}.board .big{font-size:2.9rem}th,td{padding:7px 4px;font-size:.82rem}}
 </style>
@@ -363,7 +371,7 @@ function celebrate(kind, word, sub, how) {
     : kind === 'four' ? `<div class="scene">${ground}<div class="rope"></div><i class="bat"></i><i class="ball"></i></div>`
     : kind === 'out' ? `<div class="scene">${ground}<div class="stumps"><i></i><i></i><i></i><b></b><b></b></div>${how === 'bowled' ? '<i class="ball"></i>' : ''}</div>` : '';
   fx.className = 'on ' + kind + (how ? ' ' + how : '');
-  sound(kind === 'out' ? (how === 'bowled' ? 'bowled' : 'out') : kind); fx.innerHTML = `<div class="bg"></div>${conf}${extra}<div class="word" style="${word.length > 5 ? 'font-size:clamp(3.4rem,16vw,9rem)' : ''}">${esc(word)}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>`;
+  sound(kind === 'out' ? (how === 'bowled' ? 'bowled' : 'out') : kind); fx.innerHTML = `<div class="bg"></div>${conf}${extra}<div class="word" style="${word.length > 5 ? 'font-size:clamp(3.4rem,16vw,9rem)' : ''}">${esc(word)}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>${(() => { const sp = M && matchSponsor(M); return sp ? `<div class="fxsp">${sp.logo ? `<img src="${esc(sp.logo)}" alt="">` : ''}Powered by ${esc(sp.name)}</div>` : ''; })()}`;
   try { if (navigator.vibrate) navigator.vibrate(kind === 'out' ? [80, 60, 160] : kind === 'six' ? [60, 40, 60, 40, 120] : 60); } catch (e) { }
   fxT = setTimeout(() => { fx.className = ''; fx.innerHTML = ''; }, kind === 'win' ? 3200 : how === 'bowled' ? 2450 : 2100);
 }
@@ -499,15 +507,18 @@ function home() {
   if (!USER) {
     app.innerHTML = `<div class="hero"><h1>Score every ball.<br><b>Share it live.</b></h1><p>CrickSetu turns your phone into a scoreboard. Ball-by-ball scoring, live link for everyone, full scorecard and automatic Man of the Match.</p><button class="btn l" id="in2">Start scoring – it's free</button><p class="small" style="margin-top:10px;color:var(--muted)">Watching a match? Just open the live link – no login needed.</p></div>
       ${searchHTML()}
-      <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>`;
+      <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>
+      ${platHTML()}`;
     $('in2').onclick = login; bindSearch(); if (typing) { $('q').focus(); $('q').setSelectionRange(caret, caret); } return;
   }
   app.innerHTML = `<div class="hero"><h1>Ready for the <b>next match?</b></h1><p>Create a match, add both teams and start scoring. Share the live link on WhatsApp.</p><button class="btn l" id="newM">+ New match</button></div>
     ${searchHTML()}
     <div class="card"><h3>My matches</h3><div class="mlist">${LIST.length ? LIST.map(m => mItem(m)).join('') : '<div class="empty small">No matches yet.</div>'}</div></div>
-    <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>`;
+    <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>
+    ${platHTML()}`;
   $('newM').onclick = newMatchForm; bindSearch(); if (typing) { $('q').focus(); $('q').setSelectionRange(caret, caret); }
 }
+function platHTML() { const a = PLAT.filter(s => s.active !== false && s.name); return a.length || ISADMIN ? `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Our sponsors</h3>${ISADMIN ? '<a class="btn ghost sm" href="?admin=1">Manage sponsors</a>' : ''}</div>${a.length ? `<div class="sponrow">${a.map(s => sponHTML(s, 'Sponsor')).join('')}</div>` : '<div class="empty small">No sponsors yet.</div>'}</div>` : ''; }
 function mItem(m, km) {
   const sc = m.innings.map((inn, i) => { const s = inningsStats(m, i); return `${esc(team(m, inn.bat).short)} ${s.runs}/${s.wkts} (${ov(s.legal)})`; }).join(' · ');
   return `<a class="m" href="?m=${esc(m.id)}"><div><b>${esc(m.teams.A.name)} vs ${esc(m.teams.B.name)}</b><div class="small muted">${esc(m.title || '')}${m.venue ? ' · ' + esc(m.venue) : ''}${m.city ? ' · ' + esc(m.city) : ''} · ${m.overs} overs${km != null && km < 1e8 ? `<span class="dist">${km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km'}</span>` : ''}</div><div class="small">${sc || 'Not started'}</div></div><span class="pill ${m.status === 'live' ? 'live' : m.status === 'done' ? 'done' : ''}">${m.status === 'live' ? 'Live' : m.status === 'done' ? 'Result' : 'Setup'}</span></a>`;
@@ -523,9 +534,10 @@ function newMatchForm() {
       <div class="card"><label for="b_n">Team B name</label><input id="b_n" required maxlength="40" placeholder="e.g. Thunder XI"><label for="b_p">Team B players (one per line)</label><textarea id="b_p" required placeholder="Sunil&#10;Deepak&#10;Raj&#10;…"></textarea></div>
     </div>
     <div class="card"><div class="grid2"><div><label for="toss">Toss won by</label><select id="toss"><option value="A">Team A</option><option value="B">Team B</option></select></div><div><label for="dec">Elected to</label><select id="dec"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></div></div></div>
+    <details class="card"><summary style="cursor:pointer;font-weight:700">⭐ Match sponsor (optional)</summary><div style="margin-top:6px">${sponsorFields(null, 'ns')}</div></details>
     <div class="row"><button class="btn g" type="submit">Create match & start</button><a class="btn ghost" href="?">Cancel</a></div>
   </form>`;
-  let LOC = null;
+  let LOC = null; const NSP = { logo: '' }; const readNs = bindSponsorFields('ns', NSP);
   $('t_loc').onclick = () => { if (!navigator.geolocation) return toast('Location not available'); $('t_loc').textContent = 'Getting location…';
     navigator.geolocation.getCurrentPosition(p => { LOC = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) }; $('t_loc').textContent = '✓ Ground location saved'; $('t_loc').style.borderColor = 'var(--g)'; },
       () => { $('t_loc').textContent = '📍 Use my current location'; toast('Please allow location (optional – you can skip it)'); }, { enableHighAccuracy: true, timeout: 15000 }); };
@@ -542,7 +554,7 @@ function newMatchForm() {
     const an = $('a_n').value.trim(), bn = $('b_n').value.trim();
     if (an.toLowerCase() === bn.toLowerCase()) return toast('Team names must be different');
     const toss = $('toss').value, dec = $('dec').value, bat = dec === 'bat' ? toss : otherKey(toss);
-    const m = { ownerId: USER.uid, ownerName: PROFILE.name, ownerOrg: PROFILE.org, ownerPhoto: await photoData64(PROFILE.photo), title: $('t_title').value.trim(), venue: $('t_venue').value.trim(), city: $('t_city').value.trim(), loc: LOC, overs: +$('t_ov').value, perSide: +$('t_ps').value,
+    const m = { ownerId: USER.uid, ownerName: PROFILE.name, ownerOrg: PROFILE.org, ownerPhoto: await photoData64(PROFILE.photo), title: $('t_title').value.trim(), venue: $('t_venue').value.trim(), city: $('t_city').value.trim(), loc: LOC, sponsor: readNs(), overs: +$('t_ov').value, perSide: +$('t_ps').value,
       teams: { A: { name: an, short: short(an), players: A }, B: { name: bn, short: short(bn), players: B } },
       plan: 'free', toss: { winner: toss, decision: dec }, innings: [{ bat, balls: [], cur: null }], status: 'live', createdAt: now(), updatedAt: now() };
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
@@ -582,6 +594,76 @@ function creaseHTML(s, cur) {
   return `<div class="crease">${p(cur.st)}${p(cur.ns)}</div>
     <div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><div><span class="small muted">Bowler</span> <b>${esc(cur.bw)}</b> <span class="small muted">${ov(bw.b)}-${bw.m}-${bw.r}-${bw.w}</span></div><div class="over">${(s.thisOver || []).map(b => `<span class="ball ${ballClass(b)}">${esc(ballLabel(b))}</span>`).join('') || '<span class="small muted">New over</span>'}</div></div></div>`;
 }
+/* ================= SPONSORS ================= */
+let PLAT = [], ISADMIN = false, AUTHREADY = false;
+function sponLink(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  const d = v.replace(/[^\d]/g, '');
+  if (/^[+\d\s-]{10,15}$/.test(v) && d.length >= 10) return 'tel:+' + (d.length === 10 ? '91' + d : d);
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(v)) return 'https://' + v;
+  return '';
+}
+function matchSponsor(m) {
+  if (m && m.sponsor && m.sponsor.name) return m.sponsor;
+  const act = PLAT.filter(s => s.active !== false && s.name); if (!act.length) return null;
+  let h = 0; for (const ch of String(m ? m.id : Date.now())) h = (h * 31 + ch.charCodeAt(0)) >>> 0;   // same sponsor for one match
+  return act[h % act.length];
+}
+function sponHTML(s, label) {
+  if (!s || !s.name) return '';
+  const l = sponLink(s.link), tag = l ? 'a' : 'div', isTel = l.startsWith('tel:');
+  return `<${tag} class="spon" ${l ? `href="${esc(l)}" target="_blank" rel="noopener sponsored"` : ''}>${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<span class="sl">${esc(s.name.charAt(0).toUpperCase())}</span>`}<span class="st"><small>${esc(label || 'Powered by')}</small><b>${esc(s.name)}</b>${s.tag ? `<span>${esc(s.tag)}</span>` : ''}</span>${l ? `<span class="go">${isTel ? '📞 Call' : 'Visit'}</span>` : ''}</${tag}>`;
+}
+function sponsorFields(s, pre) {
+  s = s || {};
+  return `<label for="${pre}n">Sponsor name</label><input id="${pre}n" maxlength="40" value="${esc(s.name || '')}" placeholder="e.g. Sharma Sports Shop">
+    <label for="${pre}t">Tagline / offer (optional)</label><input id="${pre}t" maxlength="70" value="${esc(s.tag || '')}" placeholder="e.g. Cricket kits at 20% off · Sector 14">
+    <label for="${pre}l">Phone or website (optional)</label><input id="${pre}l" maxlength="120" value="${esc(s.link || '')}" placeholder="9876543210 or www.shop.com">
+    <div class="row" style="margin-top:10px"><span id="${pre}pv">${s.logo ? `<img src="${esc(s.logo)}" style="width:46px;height:46px;border-radius:10px;object-fit:contain;border:1px solid var(--line)">` : ''}</span><label class="btn ghost sm" style="margin:0;color:var(--ink);text-transform:none;letter-spacing:0">🖼 ${s.logo ? 'Change' : 'Add'} logo<input type="file" id="${pre}f" accept="image/*" hidden></label>${s.logo ? `<button type="button" class="btn ghost sm" id="${pre}x">Remove logo</button>` : ''}</div>`;
+}
+async function logoData(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not read logo')); i.src = URL.createObjectURL(file); });
+  const s = Math.min(1, 220 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', .8);
+}
+function bindSponsorFields(pre, state) {
+  $(pre + 'f').onchange = async e => { try { state.logo = await logoData(e.target.files[0]); $(pre + 'pv').innerHTML = `<img src="${state.logo}" style="width:46px;height:46px;border-radius:10px;object-fit:contain;border:1px solid var(--line)">`; } catch (x) { toast(x.message); } };
+  if ($(pre + 'x')) $(pre + 'x').onclick = () => { state.logo = ''; $(pre + 'pv').innerHTML = ''; };
+  return () => { const n = $(pre + 'n').value.trim(); return n ? { name: n, tag: $(pre + 't').value.trim(), link: $(pre + 'l').value.trim(), logo: state.logo || '' } : null; };
+}
+function matchSponsorDlg() {
+  const st = { logo: M.sponsor?.logo || '' };
+  dlg(`<h2>Match sponsor</h2><p class="small muted">Shown on this match's live page, scorecard, celebrations and WhatsApp share.</p>${sponsorFields(M.sponsor, 'ms')}
+    <div class="row" style="margin-top:16px"><button class="btn g" id="msSave">Save sponsor</button>${M.sponsor?.name ? '<button class="btn ghost" id="msDel">Remove sponsor</button>' : ''}<button class="btn ghost" data-close>Cancel</button></div>`);
+  const read = bindSponsorFields('ms', st);
+  $('msSave').onclick = () => { const s = read(); if (!s) return toast('Enter the sponsor name'); if (s.link && !sponLink(s.link)) return toast('Enter a 10-digit phone or a website'); closeDlg(); save({ sponsor: s }); toast('Sponsor saved'); };
+  if ($('msDel')) $('msDel').onclick = () => { closeDlg(); save({ sponsor: null }); toast('Sponsor removed'); };
+}
+function adminView() {
+  stop(); MID = null; M = null; drawTicker();
+  if (!ISADMIN) { $('app').innerHTML = '<div class="empty">Admin only.</div>'; return; }
+  const list = PLAT.map(s => Object.assign({}, s));
+  const draw = () => {
+    $('app').innerHTML = `<div class="small" style="margin-bottom:6px"><a href="?" style="color:var(--muted)">← Home</a></div><h2>CrickSetu sponsors</h2>
+      <p class="muted small" style="margin-bottom:12px">These show on the home page and on every match that has no sponsor of its own. Up to 8 sponsors.</p>
+      ${list.map((s, i) => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(s.name)}</b><div class="row"><label class="small" style="margin:0;text-transform:none;letter-spacing:0;display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="${i}" ${s.active !== false ? 'checked' : ''} style="width:auto"> Show</label><button class="btn ghost sm" data-ed="${i}">Edit</button><button class="btn ghost sm" data-rm="${i}">Delete</button></div></div><div style="margin-top:10px">${sponHTML(s, 'Preview')}</div></div>`).join('') || '<div class="empty">No sponsors yet.</div>'}
+      <div class="row" style="margin-top:12px">${list.length < 8 ? '<button class="btn l" id="spAdd">+ Add sponsor</button>' : ''}<button class="btn g" id="spSave">Save all</button></div>`;
+    document.querySelectorAll('[data-act]').forEach(b => b.onchange = () => { list[+b.dataset.act].active = b.checked; });
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { list.splice(+b.dataset.rm, 1); draw(); });
+    document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => edit(+b.dataset.ed));
+    if ($('spAdd')) $('spAdd').onclick = () => edit(-1);
+    $('spSave').onclick = async () => { try { await setDoc(doc(db, 'config', 'sponsors'), { list, updatedAt: now() }); toast('Sponsors saved'); } catch (e) { toast('Not saved: ' + (e.code || e.message)); } };
+  };
+  const edit = i => {
+    const s = i >= 0 ? list[i] : {}, st = { logo: s.logo || '' };
+    dlg(`<h2>${i >= 0 ? 'Edit' : 'Add'} sponsor</h2>${sponsorFields(s, 'ps')}<div class="row" style="margin-top:16px"><button class="btn g" id="psOk">OK</button><button class="btn ghost" data-close>Cancel</button></div>`);
+    const read = bindSponsorFields('ps', st);
+    $('psOk').onclick = () => { const v = read(); if (!v) return toast('Enter the sponsor name'); if (v.link && !sponLink(v.link)) return toast('Enter a 10-digit phone or a website'); v.active = i >= 0 ? s.active !== false : true; if (i >= 0) list[i] = v; else list.push(v); closeDlg(); draw(); toast('Now tap "Save all"'); };
+  };
+  draw();
+}
+
 /* ================= VIEW COUNTER ================= */
 let VIEWS = 0, viewUnsub = null;
 const fmtViews = n => n >= 1e7 ? (n / 1e7).toFixed(1).replace('.0', '') + 'Cr' : n >= 1e5 ? (n / 1e5).toFixed(1).replace('.0', '') + 'L' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n || 0);
@@ -682,7 +764,7 @@ function momHTML() {
 function shareText() {
   const sc = M.innings.map((inn, i) => { const s = inningsStats(M, i); return `${team(M, inn.bat).name} ${s.runs}/${s.wkts} (${ov(s.legal)})`; }).join('\n');
   const r = result(M); const mom = M.status === 'done' ? points(M)[0] : null;
-  return `🏏 ${M.teams.A.name} vs ${M.teams.B.name}${M.title ? ' – ' + M.title : ''}\n${sc}${r ? '\n' + r : ''}${mom ? '\n🏆 Man of the Match: ' + mom.name : ''}\nLive scorecard: ${link(M.id)}`;
+  return `🏏 ${M.teams.A.name} vs ${M.teams.B.name}${M.title ? ' – ' + M.title : ''}\n${sc}${r ? '\n' + r : ''}${mom ? '\n🏆 Man of the Match: ' + mom.name : ''}${(() => { const sp = matchSponsor(M); return sp ? '\n⭐ Powered by ' + sp.name + (sp.tag ? ' – ' + sp.tag : '') : ''; })()}\nLive scorecard: ${link(M.id)}`;
 }
 function renderMatch() {
   const app = $('app'), k = M.innings.length - 1, inn = M.innings[k], s = inningsStats(M, k);
@@ -701,14 +783,16 @@ function renderMatch() {
     ${headHTML()}
     <div class="mtabs">${T.map(([k, n]) => `<button data-t="${k}" class="${VIEWTAB === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${['live', 'info'].includes(VIEWTAB) ? boardHTML() : ''}
+    ${sponHTML(matchSponsor(M), M.sponsor?.name ? 'Match sponsor' : 'Powered by')}
     ${['live', 'info'].includes(VIEWTAB) && M.ownerName ? `<div class="scorer">${avatar(M.ownerPhoto, M.ownerName)}<span>Scored by <b style="color:var(--ink)">${esc(M.ownerName)}</b>${M.ownerOrg ? ' · ' + esc(M.ownerOrg) : ''}</span></div>` : ''}
-    <div class="share"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText())}">📲 Share on WhatsApp</a><button class="btn ghost sm" id="cpy">🔗 Copy live link</button><button class="btn ghost sm" id="snd">${SOUND_ON ? '🔊 Sound on' : '🔇 Sound off'}</button>${isOwner() && M.status === 'done' ? '<button class="btn ghost sm" id="reopen">Reopen scoring</button>' : ''}${isOwner() ? '<button class="btn ghost sm" id="delM">Delete</button>' : ''}</div>
+    <div class="share"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText())}">📲 Share on WhatsApp</a><button class="btn ghost sm" id="cpy">🔗 Copy live link</button><button class="btn ghost sm" id="snd">${SOUND_ON ? '🔊 Sound on' : '🔇 Sound off'}</button>${isOwner() && M.status === 'done' ? '<button class="btn ghost sm" id="reopen">Reopen scoring</button>' : ''}${isOwner() ? `<button class="btn ghost sm" id="spB">⭐ ${M.sponsor?.name ? 'Edit sponsor' : 'Add sponsor'}</button>` : ''}${isOwner() ? '<button class="btn ghost sm" id="delM">Delete</button>' : ''}</div>
     ${body}`;
   document.querySelectorAll('[data-sci]').forEach(b => b.onclick = () => { SCI = +b.dataset.sci; renderMatch(); });
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VIEWTAB = b.dataset.t; renderMatch(); });
   $('snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('cs_sound', SOUND_ON ? 'on' : 'off'); } catch (e) { } ac(); $('snd').textContent = SOUND_ON ? '🔊 Sound on' : '🔇 Sound off'; if (SOUND_ON) sound('four'); };
   $('cpy').onclick = async () => { try { await navigator.clipboard.writeText(link(M.id)); toast('Live link copied'); } catch (e) { toast(link(M.id)); } };
   if ($('delM')) $('delM').onclick = () => dlg(`<h2>Delete this match?</h2><p class="muted">The scorecard and live link will stop working. This cannot be undone.</p><div class="row" style="margin-top:14px"><button class="btn red" id="delY">Delete match</button><button class="btn ghost" data-close>Cancel</button></div>`) || ($('delY').onclick = async () => { await deleteDoc(doc(db, 'matches', M.id)); closeDlg(); location.href = '?'; });
+  if ($('spB')) $('spB').onclick = matchSponsorDlg;
   if ($('reopen')) $('reopen').onclick = () => save({ status: 'live', result: '', mom: '' });
   if (scorer) bindPad(s);
   if (scorer && !inn.cur && VIEWTAB === 'live') startInningsDlg();
@@ -865,14 +949,16 @@ function finishMatch() {
 let listUnsub = null, liveUnsub = null;
 function listen() {
   if (liveUnsub) liveUnsub(); if (listUnsub) { listUnsub(); listUnsub = null; }
-  liveUnsub = onSnapshot(query(collection(db, 'matches'), where('status', '==', 'live')), s => { LIVE = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20); if (!MID && !viewId) home(); else drawTicker(); }, () => { });
-  if (USER) listUnsub = onSnapshot(query(collection(db, 'matches'), where('ownerId', '==', USER.uid)), s => { LIST = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.createdAt - a.createdAt); if (!MID && !viewId) home(); else drawTicker(); }, () => { });
+  liveUnsub = onSnapshot(query(collection(db, 'matches'), where('status', '==', 'live')), s => { LIVE = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20); if (!MID && !viewId && !params.get('admin')) home(); else drawTicker(); }, () => { });
+  if (USER) listUnsub = onSnapshot(query(collection(db, 'matches'), where('ownerId', '==', USER.uid)), s => { LIST = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.createdAt - a.createdAt); if (!MID && !viewId && !params.get('admin')) home(); else drawTicker(); }, () => { });
 }
+onSnapshot(doc(db, 'config', 'sponsors'), s => { PLAT = s.exists() ? (s.data().list || []) : []; if (params.get('admin') || !AUTHREADY) return; if (!MID && !viewId) { if ($('app') && !$('nmF') && !$('pfF')) home(); } else if (M && !$('dlg').classList.contains('on')) renderMatch(); }, () => { });
 if (firebaseConfig.apiKey.startsWith('PASTE')) { $('app').innerHTML = '<div class="empty">CrickSetu is not connected yet. Paste your Firebase config at the top of index.html.</div>'; }
 else {
   onAuthStateChanged(auth, async u => { USER = u; PROFILE = null;
-    if (u) { try { const p = await getDoc(doc(db, 'users', u.uid)); PROFILE = p.exists() ? p.data() : null; } catch (e) { } }
-    setWho(); listen(); if (viewId) { if (!MID) openMatch(viewId); else if (M) renderMatch(); } else home(); });
+    ISADMIN = false;
+    if (u) { try { const p = await getDoc(doc(db, 'users', u.uid)); PROFILE = p.exists() ? p.data() : null; } catch (e) { } try { ISADMIN = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch (e) { } }
+    AUTHREADY = true; setWho(); listen(); if (params.get('admin')) { adminView(); return; } if (viewId) { if (!MID) openMatch(viewId); else if (M) renderMatch(); } else home(); });
 }
 addEventListener('popstate', () => location.reload());
 </script>
