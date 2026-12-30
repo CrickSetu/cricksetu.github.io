@@ -14,10 +14,10 @@
 body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-tap-highlight-color:transparent}
 .num,.big{font-family:'Barlow Condensed',Inter,sans-serif}
 header{background:var(--g);color:#fff;position:sticky;top:0;z-index:20}
-.nav{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 16px}
+.nav{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 16px}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-family:'Barlow Condensed';font-weight:800;font-size:1.55rem;letter-spacing:.02em}
-.logo i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--g);display:grid;place-items:center;font-size:1.05rem;position:relative}
-.logo i::after{content:"";position:absolute;inset:5px;border-radius:50%;border:2px dashed rgba(11,61,42,.45)}
+.logo .lball{width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .logo b{color:var(--lime)}
 .nav .who{display:flex;gap:8px;align-items:center;font-size:.85rem}
 .wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
@@ -107,26 +107,92 @@ td .how{display:block;font-size:.76rem;color:var(--muted)}
 #fx.out .bg{background:radial-gradient(circle at 50% 50%,rgba(229,72,77,.9),rgba(120,10,20,.95));animation:fxbg 1.9s ease-out forwards,fxshake .45s linear 2}#fx.out .word{color:#fff}
 #fx.mile .bg{background:radial-gradient(circle,rgba(245,165,36,.92),rgba(146,64,14,.95))}#fx.mile .word{color:#fff}
 #fx.win .bg{background:radial-gradient(circle,rgba(11,61,42,.92),rgba(5,20,14,.97))}#fx.win .word{color:var(--lime);font-size:clamp(3rem,13vw,7rem)}
-#fx .ball6{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#b91c1c);box-shadow:inset -4px -4px 0 rgba(0,0,0,.2);left:10%;bottom:-60px;animation:fly6 1.4s cubic-bezier(.3,.6,.4,1) forwards}
-#fx .ball4{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#b91c1c);top:62%;left:-60px;animation:fly4 1.1s cubic-bezier(.4,0,.2,1) forwards}
-#fx .stumps{position:absolute;bottom:14%;display:flex;gap:10px;align-items:flex-end}
-#fx .stumps i{display:block;width:12px;height:120px;background:linear-gradient(#fff7e0,#e8d3a3);border-radius:6px}
-#fx .stumps i:nth-child(1){animation:st1 .8s .15s ease-out forwards}#fx .stumps i:nth-child(2){animation:st2 .8s .15s ease-out forwards}#fx .stumps i:nth-child(3){animation:st3 .8s .15s ease-out forwards}
+#fx .scene{position:absolute;left:0;right:0;bottom:0;height:34vh;pointer-events:none}
+#fx .grass{position:absolute;left:0;right:0;bottom:0;height:12vh;background:repeating-linear-gradient(90deg,#2f8a4c 0 60px,#2a7d45 60px 120px);border-top:3px solid #3aa35b}
+#fx .rope{position:absolute;right:12vw;bottom:12vh;width:6px;height:6px}
+#fx .rope::before{content:"";position:absolute;right:0;bottom:-12vh;width:10px;height:12vh;background:repeating-linear-gradient(0deg,#fff 0 10px,#e5484d 10px 20px);border-radius:4px}
+#fx .stand{position:absolute;right:0;bottom:12vh;width:11vw;height:16vh;background:repeating-linear-gradient(0deg,#334155 0 10px,#475569 10px 20px);border-radius:10px 0 0 0;opacity:.85}
+#fx .bat{position:absolute;left:8vw;bottom:11vh;width:16px;height:110px;transform-origin:50% 100%;transform:rotate(-70deg);animation:swing .28s .1s cubic-bezier(.3,1.6,.6,1) forwards}
+#fx .bat::before{content:"";position:absolute;left:0;top:0;width:16px;height:80px;border-radius:6px 6px 10px 10px;background:linear-gradient(90deg,#f3dca6,#d9b46a);box-shadow:inset -3px 0 0 rgba(0,0,0,.12)}
+#fx .bat::after{content:"";position:absolute;left:5px;top:76px;width:6px;height:34px;border-radius:3px;background:#1f2937}
+#fx .ball{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b5e,#c8161d 55%,#6e0a10);box-shadow:inset 0 0 0 2px rgba(255,255,255,.0)}
+#fx .ball::after{content:"";position:absolute;inset:3px 13px;border-left:2px dashed #f6e7c8;border-right:2px dashed #f6e7c8;opacity:.8}
+#fx.four .ball{left:calc(8vw + 30px);bottom:calc(12vh + 2px);animation:roll4 1.4s .32s cubic-bezier(.35,.25,.45,1) both}
+#fx.six .ball{left:calc(8vw + 40px);bottom:calc(12vh + 70px);animation:fly6 1.6s .32s cubic-bezier(.3,.4,.5,1) both}
+#fx .stumps{position:absolute;left:50%;bottom:12vh;transform:translateX(-50%);width:70px;height:120px}
+#fx .stumps i{position:absolute;bottom:0;width:11px;height:112px;border-radius:5px;background:linear-gradient(90deg,#fff6dc,#e3c98f)}
+#fx .stumps i:nth-child(1){left:2px}#fx .stumps i:nth-child(2){left:29px}#fx .stumps i:nth-child(3){left:56px}
+#fx .stumps b{position:absolute;top:-6px;width:30px;height:7px;border-radius:4px;background:#f3dca6}
+#fx .stumps b:nth-of-type(1){left:2px}#fx .stumps b:nth-of-type(2){left:36px}
+#fx.out.bowled .ball{right:-40px;bottom:calc(12vh + 30px);animation:toStumps .5s .05s cubic-bezier(.4,0,1,1) both}
+#fx.out.bowled .stumps i:nth-child(1){animation:st1 .7s .55s ease-out forwards}#fx.out.bowled .stumps i:nth-child(2){animation:st2 .8s .55s ease-out forwards}#fx.out.bowled .stumps i:nth-child(3){animation:st3 .7s .55s ease-out forwards}
+#fx.out.bowled .stumps b:nth-of-type(1){animation:bail1 .9s .55s ease-out forwards}#fx.out.bowled .stumps b:nth-of-type(2){animation:bail2 .9s .55s ease-out forwards}
+#fx.out:not(.bowled) .stumps i:nth-child(2){animation:st2 .8s .15s ease-out forwards}#fx.out:not(.bowled) .stumps b{animation:bail1 .9s .15s ease-out forwards}
+#fx.out.bowled .word{animation-delay:.45s}
+@keyframes swing{to{transform:rotate(55deg)}}
+@keyframes roll4{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(calc(100vw - 8vw + 60px)) rotate(1080deg)}}
+@keyframes fly6{0%{transform:translate(0,0) scale(1) rotate(0)}35%{transform:translate(35vw,-40vh) scale(.9) rotate(300deg)}70%{transform:translate(70vw,-58vh) scale(.65) rotate(600deg)}100%{transform:translate(100vw,-62vh) scale(.4) rotate(900deg)}}
+@keyframes toStumps{from{transform:translateX(0)}to{transform:translateX(calc(-50vw - 30px))}}
+@keyframes st1{to{transform:rotate(-40deg) translate(-26px,8px)}}@keyframes st2{to{transform:rotate(-14deg) translateX(-6px)}}@keyframes st3{to{transform:rotate(42deg) translate(26px,8px)}}
+@keyframes bail1{to{transform:translate(-90px,-150px) rotate(-540deg);opacity:0}}@keyframes bail2{to{transform:translate(110px,-170px) rotate(620deg);opacity:0}}
 #fx .cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:cf 1.9s linear forwards}
 @keyframes fxbg{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @keyframes fxword{0%{transform:scale(.2) rotate(-8deg);opacity:0}25%{transform:scale(1.12) rotate(2deg);opacity:1}40%{transform:scale(1) rotate(0)}78%{transform:scale(1);opacity:1}100%{transform:scale(1.3);opacity:0}}
 @keyframes fxshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
 @keyframes fly6{0%{transform:translate(0,0) scale(1)}100%{transform:translate(70vw,-120vh) scale(.3)}}
-@keyframes fly4{0%{transform:translateX(0)}100%{transform:translateX(120vw) rotate(720deg)}}
-@keyframes st1{to{transform:rotate(-55deg) translate(-30px,10px);opacity:.3}}@keyframes st2{to{transform:translateY(-140px) rotate(160deg);opacity:.3}}@keyframes st3{to{transform:rotate(55deg) translate(30px,10px);opacity:.3}}
 @keyframes cf{to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}}
-@media (prefers-reduced-motion:reduce){#fx .word,#fx .ball6,#fx .ball4,#fx .stumps i,#fx .cf{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){#fx .word,#fx .ball,#fx .bat,#fx .stumps i,#fx .stumps b,#fx .cf{animation-duration:.01s}}
+
+/* ticker + match header (scorecard style) */
+#ticker{background:#062017;color:#cfe3d8;overflow-x:auto;white-space:nowrap;scrollbar-width:none;border-bottom:1px solid #0e3a29}
+#ticker::-webkit-scrollbar{display:none}
+#ticker .in{max-width:980px;margin:0 auto;display:flex;gap:0;padding:0 8px}
+#ticker b{flex:none;padding:10px 12px;font-size:.78rem;letter-spacing:.08em;color:var(--lime)}
+#ticker a{flex:none;padding:10px 14px;font-size:.82rem;color:#cfe3d8;text-decoration:none;border-left:1px solid #12402f}
+#ticker a.on{background:#0e3a29;color:#fff}
+#ticker a i{font-style:normal;color:#ff7b7f;font-weight:700}
+.mhead{margin:2px 0 12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.views{flex:none;display:inline-flex;align-items:center;gap:6px;background:#e7efe9;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:800;font-size:.85rem;color:var(--ink)}
+.views svg{width:16px;height:16px}
+.mhead h1{font-family:Inter,sans-serif;font-size:clamp(1.1rem,3.2vw,1.45rem);font-weight:800;line-height:1.3}
+.mhead .mm{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:4px}
+.mhead .mm b{color:var(--ink);font-weight:600}
+.mtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 14px;overflow-x:auto;scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs button{flex:none;border:0;background:none;padding:10px 12px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.mtabs button.on{color:var(--g);border-bottom-color:var(--lime);font-weight:800}
+.result{color:#1f6feb;font-weight:600;margin:0 0 10px}
+.ipills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ipills button{border:1.5px solid var(--line);background:#e7efe9;border-radius:999px;padding:7px 16px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.ipills button.on{background:var(--g);border-color:var(--g);color:#fff}
+.ihead{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--g),#125a3e);color:#fff;padding:11px 14px;border-radius:12px 12px 0 0;font-weight:800}
+.ihead span{color:var(--lime)}
+.sc{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;overflow:hidden;margin-bottom:16px}
+.sc table th{background:#eef3f0;color:#4b5a53;padding:10px 8px}
+.sc table td{padding:10px 8px}
+.sc td.nm{color:#0f5132;font-weight:600}
+.sc td.hw{color:var(--muted);font-size:.8rem;text-align:left}
+.sc tr.tot td{font-weight:800;background:#f7faf8}
+.sc .note{padding:10px 12px;font-size:.84rem;border-top:1px solid var(--line)}
+.sc .note b{color:var(--ink)}
+.comm .c{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.comm .c:first-child{border-top:0}
+.comm .o{font-weight:800;color:var(--muted);font-size:.88rem}
+.comm .t b{font-weight:800}
+.comm .t .k4{color:#1d4ed8;font-weight:800}.comm .t .k6{color:#15803d;font-weight:800}.comm .t .kw{color:var(--red);font-weight:800}
+.comm .eo{background:#eef3f0;border-radius:10px;padding:8px 12px;font-size:.84rem;margin:6px 0}
+.sq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sq ol{margin:6px 0 0 20px}.sq li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.info td{text-align:left}.info td:first-child{color:var(--muted);width:38%}
+@media (max-width:640px){.sc td.hw,.sc th.hw{display:none}.sc td.nm .how{display:block}.sq{grid-template-columns:1fr}}
+@media (min-width:641px){.sc td.nm .how{display:none}}
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
 @media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}.board .big{font-size:2.9rem}th,td{padding:7px 4px;font-size:.82rem}}
 </style>
 </head>
 <body>
-<header><div class="nav"><a class="logo" href="./"><i>●</i>Crick<b>Setu</b></a><div class="who" id="who"></div></div></header>
+<header><div class="nav"><a class="logo" href="./"><svg class="lball" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#c8161d"/><stop offset="1" stop-color="#6e0a10"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#lg)"/><path d="M14 22 Q50 50 14 78" fill="none" stroke="#f6e7c8" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/><path d="M86 22 Q50 50 86 78" fill="none" stroke="#f6e7c8" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/><text x="50" y="57" text-anchor="middle" font-family="'Barlow Condensed',Inter,sans-serif" font-weight="800" font-size="19" fill="#fff" letter-spacing=".3">CrickSetu</text><ellipse cx="34" cy="26" rx="14" ry="7" fill="#fff" opacity=".22" transform="rotate(-25 34 26)"/></svg><span>Crick<b>Setu</b></span></a><div class="who" id="who"></div></div></header>
+<nav id="ticker"></nav>
 <main class="wrap" id="app"><div class="empty">Loading…</div></main>
 <footer>CrickSetu · Live cricket scoring · by Purushotam Bhardwaj</footer>
 <div class="dlg" id="dlg"><div class="box" id="dlgBox"></div></div>
@@ -147,7 +213,7 @@ const LOGIN = { google: true, phone: false };
 /* =============================================================== */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, RecaptchaVerifier, signInWithPhoneNumber } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, deleteDoc, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(fb);
 const $ = id => document.getElementById(id);
@@ -160,7 +226,7 @@ $('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' || e.target.
 
 /* ================= CRICKET ENGINE (everything is worked out from the ball log) ================= */
 const BOWLER_W = ['bowled', 'caught', 'lbw', 'stumped', 'hit wicket'];
-const W_NAMES = { bowled: 'Bowled', caught: 'Caught', lbw: 'LBW', stumped: 'Stumped', 'run out': 'Run out', 'hit wicket': 'Hit wicket', retired: 'Retired hurt' };
+const W_NAMES = { bowled: 'Bowled', caught: 'Caught', cnb: 'Caught & bowled', lbw: 'LBW', stumped: 'Stumped', 'run out': 'Run out', 'hit wicket': 'Hit wicket', retired: 'Retired hurt' };
 const ov = legal => Math.floor(legal / 6) + '.' + (legal % 6);
 const sr = (r, b) => b ? (r * 100 / b).toFixed(1) : '–';
 const eco = (r, b) => b ? (r * 6 / b).toFixed(2) : '–';
@@ -251,15 +317,45 @@ function points(m) {
 }
 
 /* ================= CELEBRATIONS (4, 6, wicket, 50, 100, win) ================= */
+/* ---- light sounds (made in the browser, no files) ---- */
+let AC = null, SOUND_ON = true;
+try { SOUND_ON = localStorage.getItem('cs_sound') !== 'off'; } catch (e) { }
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
+addEventListener('pointerdown', () => ac(), { passive: true });
+function noise(a, dur, f1, f2, vol, delay = 0) {
+  const t = a.currentTime + delay, len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.setValueAtTime(f1, t); bp.frequency.linearRampToValueAtTime(f2, t + dur); bp.Q.value = .8;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.25, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
+}
+function knock(a, freq, vol, delay = 0) {
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * .5, t + .09);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .12); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .14);
+  noise(a, .05, 2500, 1800, vol * .6, delay);
+}
+function sound(kind) {
+  if (!SOUND_ON) return; const a = ac(); if (!a || a.state !== 'running') return;
+  if (kind === 'four') { knock(a, 950, .35, .32); noise(a, 1.3, 600, 1400, .08, .45); }
+  else if (kind === 'six') { knock(a, 1050, .4, .32); noise(a, 1.8, 500, 1600, .12, .45); }
+  else if (kind === 'bowled') { knock(a, 700, .3, .55); knock(a, 520, .22, .62); knock(a, 820, .18, .7); }
+  else if (kind === 'out') { knock(a, 600, .22, .15); }
+  else if (kind === 'mile' || kind === 'win') { noise(a, 2.2, 500, 1500, .1, .05); }
+}
+
 let fxT, SEEN = null;
-function celebrate(kind, word, sub) {
+function celebrate(kind, word, sub, how) {
   const fx = $('fx'); clearTimeout(fxT);
   const cols = kind === 'six' ? ['#c6f432', '#fff', '#facc15', '#22c55e'] : kind === 'win' || kind === 'mile' ? ['#c6f432', '#f5a524', '#fff', '#3b82f6', '#e5484d'] : [];
   const conf = cols.length ? Array.from({ length: 60 }, (_, i) => `<i class="cf" style="left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${(Math.random() * 160 - 80).toFixed(0)}px;--rot:${(Math.random() * 900).toFixed(0)}deg;animation-delay:${(Math.random() * .5).toFixed(2)}s"></i>`).join('') : '';
-  const extra = kind === 'six' ? '<i class="ball6"></i>' : kind === 'four' ? '<i class="ball4"></i>' : kind === 'out' ? '<div class="stumps"><i></i><i></i><i></i></div>' : '';
-  fx.className = 'on ' + kind; fx.innerHTML = `<div class="bg"></div>${conf}${extra}<div class="word">${esc(word)}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>`;
+  const ground = '<div class="grass"></div>';
+  const extra = kind === 'six' ? `<div class="scene">${ground}<div class="stand"></div><div class="rope"></div><i class="bat"></i><i class="ball"></i></div>`
+    : kind === 'four' ? `<div class="scene">${ground}<div class="rope"></div><i class="bat"></i><i class="ball"></i></div>`
+    : kind === 'out' ? `<div class="scene">${ground}<div class="stumps"><i></i><i></i><i></i><b></b><b></b></div>${how === 'bowled' ? '<i class="ball"></i>' : ''}</div>` : '';
+  fx.className = 'on ' + kind + (how ? ' ' + how : '');
+  sound(kind === 'out' ? (how === 'bowled' ? 'bowled' : 'out') : kind); fx.innerHTML = `<div class="bg"></div>${conf}${extra}<div class="word" style="${word.length > 5 ? 'font-size:clamp(3.4rem,16vw,9rem)' : ''}">${esc(word)}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>`;
   try { if (navigator.vibrate) navigator.vibrate(kind === 'out' ? [80, 60, 160] : kind === 'six' ? [60, 40, 60, 40, 120] : 60); } catch (e) { }
-  fxT = setTimeout(() => { fx.className = ''; fx.innerHTML = ''; }, kind === 'win' ? 3200 : 1950);
+  fxT = setTimeout(() => { fx.className = ''; fx.innerHTML = ''; }, kind === 'win' ? 3200 : how === 'bowled' ? 2450 : 2100);
 }
 // called with every new match snapshot: celebrate only balls we have not seen yet
 function checkFx(m) {
@@ -270,7 +366,7 @@ function checkFx(m) {
   const prevSeen = SEEN; SEEN = key;
   if (m.status === 'done') { if (prevSeen !== 'done' && m.result) celebrate('win', m.result.replace(/ won /, ' WIN ').toUpperCase(), m.mom ? '🏆 Man of the Match: ' + m.mom : ''); return; }
   if (!last || prevSeen.split(':')[1] >= String(inn.balls.length) && prevSeen.split(':')[0] === String(k)) return;   // undo – no celebration
-  if (last.w && last.w !== 'retired') return celebrate('out', 'OUT!', (last.out || last.st) + ' · ' + (W_NAMES[last.w] || last.w));
+  if (last.w && last.w !== 'retired') return celebrate('out', last.w === 'bowled' ? 'BOWLED!' : 'OUT!', (last.out || last.st) + ' · ' + (last.w === 'caught' && last.f === last.bw ? 'Caught & bowled' : (W_NAMES[last.w] || last.w)), last.w === 'bowled' ? 'bowled' : '');
   const s = inningsStats(m, k), bat = s.bat[last.st], before = bat.r - (last.r || 0);
   if (bat.r >= 100 && before < 100) return celebrate('mile', 'HUNDRED!', last.st + ' · ' + bat.r + ' (' + bat.b + ')');
   if (bat.r >= 50 && before < 50) return celebrate('mile', 'FIFTY!', last.st + ' · ' + bat.r + ' (' + bat.b + ')');
@@ -279,7 +375,7 @@ function checkFx(m) {
 }
 
 /* ================= APP STATE ================= */
-let PROFILE = null, USER = null, M = null, MID = null, unsub = null, VIEWTAB = 'live', LIST = [], LIVE = [];
+let PROFILE = null, USER = null, M = null, MID = null, unsub = null, VIEWTAB = 'live', LIST = [], LIVE = [], SCI = null;
 const params = new URLSearchParams(location.search);
 const viewId = params.get('m');
 function setWho() {
@@ -338,7 +434,7 @@ function profileForm(edit) {
 
 /* ================= HOME ================= */
 function home() {
-  stop(); MID = null; M = null;
+  stop(); MID = null; M = null; drawTicker();
   const app = $('app');
   const liveList = LIVE.length ? LIVE.map(mItem).join('') : '<div class="empty small">No live matches right now.</div>';
   if (USER && !PROFILE) return profileForm(false);
@@ -394,7 +490,7 @@ async function photoData64(src) { if (!src) return ''; try { const img = await n
 
 /* ================= MATCH ================= */
 function openMatch(id) {
-  stop(); MID = id; VIEWTAB = 'live'; SEEN = null;
+  stop(); MID = id; VIEWTAB = 'live'; SEEN = null; trackViews(id);
   unsub = onSnapshot(doc(db, 'matches', id), s => {
     if (!s.exists()) { $('app').innerHTML = '<div class="empty">Match not found. <a href="./">Go home</a></div>'; return; }
     M = Object.assign({ id: s.id }, s.data());
@@ -421,17 +517,94 @@ function creaseHTML(s, cur) {
   return `<div class="crease">${p(cur.st)}${p(cur.ns)}</div>
     <div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><div><span class="small muted">Bowler</span> <b>${esc(cur.bw)}</b> <span class="small muted">${ov(bw.b)}-${bw.m}-${bw.r}-${bw.w}</span></div><div class="over">${(s.thisOver || []).map(b => `<span class="ball ${ballClass(b)}">${esc(ballLabel(b))}</span>`).join('') || '<span class="small muted">New over</span>'}</div></div></div>`;
 }
+/* ================= VIEW COUNTER ================= */
+let VIEWS = 0, viewUnsub = null;
+const fmtViews = n => n >= 1e7 ? (n / 1e7).toFixed(1).replace('.0', '') + 'Cr' : n >= 1e5 ? (n / 1e5).toFixed(1).replace('.0', '') + 'L' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n || 0);
+function trackViews(id) {
+  if (viewUnsub) viewUnsub(); VIEWS = 0;
+  viewUnsub = onSnapshot(doc(db, 'views', id), s => { VIEWS = s.exists() ? (s.data().n || 0) : 0; const e = $('vc'); if (e) e.textContent = fmtViews(VIEWS); }, () => { });
+  let seen = false; try { seen = sessionStorage.getItem('cs_v_' + id) === '1'; sessionStorage.setItem('cs_v_' + id, '1'); } catch (e) { }
+  if (!seen) setDoc(doc(db, 'views', id), { n: increment(1) }, { merge: true }).catch(() => { });   // count each visitor once per visit
+}
+
+/* ================= SCORECARD-STYLE PAGES ================= */
+const dtm = t => t ? new Date(t).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+function tickerHTML() {
+  const seen = {}, all = [...LIVE, ...LIST].filter(m => !seen[m.id] && (seen[m.id] = 1)).slice(0, 15);
+  if (!all.length) return '';
+  return `<div class="in"><b>MATCHES</b>${all.map(m => { const r = m.status === 'done' ? (m.result || 'Result') : m.status === 'live' ? '<i>● Live</i>' : 'Upcoming'; return `<a href="?m=${esc(m.id)}" class="${m.id === MID ? 'on' : ''}">${esc(m.teams.A.short)} vs ${esc(m.teams.B.short)} – ${m.status === 'done' ? esc(r) : r}</a>`; }).join('')}</div>`;
+}
+function drawTicker() { const t = $('ticker'); if (t) t.innerHTML = tickerHTML(); }
+function headHTML() {
+  return `<div class="mhead"><div><h1>${esc(M.teams.A.name)} vs ${esc(M.teams.B.name)}${M.title ? ', ' + esc(M.title) : ''}</h1>
+    <div class="mm">${M.title ? `<span>Series: <b>${esc(M.title)}</b></span>` : ''}${M.venue ? `<span>Ground: <b>${esc(M.venue)}</b></span>` : ''}<span>Date & Time: <b>${esc(dtm(M.createdAt))}</b></span><span><b>${M.overs}</b> overs</span></div></div><span class="views" title="Total views"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="vc">${fmtViews(VIEWS)}</span></span></div>`;
+}
+function battingTable(k) {
+  const inn = M.innings[k], s = inningsStats(M, k), bt = team(M, inn.bat);
+  const extras = s.ext.wd + s.ext.nb + s.ext.b + s.ext.lb, dnb = bt.players.filter(n => !s.bat[n]);
+  const rr = s.legal ? (s.runs * 6 / s.legal).toFixed(2) : '0.00';
+  const ordinal = k === 0 ? '1st' : '2nd';
+  return `<div class="ihead">${esc(bt.name)} ${ordinal} Innings<span>${s.runs}-${s.wkts} (${ov(s.legal)} Ov)</span></div><div class="sc">
+    <table><tr><th>Batter</th><th class="hw"></th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+    ${s.order.map(n => { const x = s.bat[n], cur = inn.cur && (inn.cur.st === n || inn.cur.ns === n) && M.status === 'live' && k === M.innings.length - 1; const how = x.out || (cur ? 'batting' : 'not out'); return `<tr><td class="nm">${esc(n)}${cur && inn.cur.st === n ? ' *' : ''}<span class="how">${esc(how)}</span></td><td class="hw">${esc(how)}</td><td><b>${x.r}</b></td><td>${x.b}</td><td>${x.f}</td><td>${x.s}</td><td>${sr(x.r, x.b)}</td></tr>`; }).join('')}
+    <tr><td><b>Extras</b></td><td class="hw"></td><td colspan="5" style="text-align:right"><b>${extras}</b> <span class="small muted">(b ${s.ext.b}, lb ${s.ext.lb}, w ${s.ext.wd}, nb ${s.ext.nb})</span></td></tr>
+    <tr class="tot"><td>Total</td><td class="hw"></td><td colspan="5" style="text-align:right">${s.runs}-${s.wkts} <span class="small muted" style="font-weight:600">(${ov(s.legal)} Ov, RR ${rr})</span></td></tr></table>
+    ${dnb.length ? `<div class="note"><b>Did not bat:</b> ${dnb.map(esc).join(', ')}</div>` : ''}
+    ${s.fow.length ? `<div class="note"><b>Fall of wickets:</b> ${s.fow.map(f => `${f.score}-${f.n} (${esc(f.name)}, ${f.over} ov)`).join(' · ')}</div>` : ''}
+  </div>
+  <div class="ihead" style="background:linear-gradient(90deg,#1d3a30,#2b5446)">Bowling – ${esc(team(M, otherKey(inn.bat)).name)}<span></span></div><div class="sc">
+    <table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>NB</th><th>WD</th><th>ECO</th></tr>
+    ${s.border.map(n => { const x = s.bowl[n]; return `<tr><td class="nm">${esc(n)}</td><td>${ov(x.b)}</td><td>${x.m}</td><td>${x.r}</td><td><b>${x.w}</b></td><td>${x.nb}</td><td>${x.wd}</td><td>${eco(x.r, x.b)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">No balls bowled yet</td></tr>'}</table></div>`;
+}
 function scorecardHTML() {
-  return M.innings.map((inn, k) => {
-    const s = inningsStats(M, k), bt = team(M, inn.bat), yet = bt.players.filter(n => !s.bat[n]);
-    const extras = s.ext.wd + s.ext.nb + s.ext.b + s.ext.lb;
-    return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(bt.name)}</h3><b class="num" style="font-size:1.4rem">${s.runs}/${s.wkts} <span class="small muted">(${ov(s.legal)} ov)</span></b></div>
-      <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${s.order.map(n => { const x = s.bat[n]; const cur = inn.cur && (inn.cur.st === n || inn.cur.ns === n); return `<tr><td><b>${esc(n)}</b><span class="how">${x.out ? esc(x.out) : cur ? 'batting' : 'not out'}</span></td><td><b>${x.r}</b></td><td>${x.b}</td><td>${x.f}</td><td>${x.s}</td><td>${sr(x.r, x.b)}</td></tr>`; }).join('')}
-      <tr><td>Extras <span class="how">wd ${s.ext.wd}, nb ${s.ext.nb}, b ${s.ext.b}, lb ${s.ext.lb}</span></td><td colspan="5"><b>${extras}</b></td></tr></table>
-      ${yet.length ? `<p class="small muted" style="margin-top:8px">Yet to bat: ${yet.map(esc).join(', ')}</p>` : ''}
-      ${s.fow.length ? `<p class="small" style="margin-top:6px"><b>Fall of wickets:</b> ${s.fow.map(f => `${f.score}-${f.n} (${esc(f.name)}, ${f.over})`).join(', ')}</p>` : ''}
-      <table style="margin-top:12px"><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Eco</th></tr>${s.border.map(n => { const x = s.bowl[n]; return `<tr><td><b>${esc(n)}</b>${x.wd || x.nb ? `<span class="how">${x.wd ? x.wd + ' wd ' : ''}${x.nb ? x.nb + ' nb' : ''}</span>` : ''}</td><td>${ov(x.b)}</td><td>${x.m}</td><td>${x.r}</td><td><b>${x.w}</b></td><td>${eco(x.r, x.b)}</td></tr>`; }).join('')}</table></div>`;
-  }).join('');
+  if (SCI === null || SCI >= M.innings.length) SCI = M.innings.length - 1;
+  const r = result(M);
+  return `${M.status === 'done' && r ? `<p class="result">${esc(r)}</p>` : ''}
+    <div class="ipills">${M.innings.map((inn, k) => `<button data-sci="${k}" class="${k === SCI ? 'on' : ''}">${esc(team(M, inn.bat).short)} (${k === 0 ? '1st' : '2nd'} Inn)</button>`).join('')}</div>
+    ${battingTable(SCI)}`;
+}
+function commentaryHTML() {
+  const out = [];
+  M.innings.forEach((inn, k) => {
+    let legal = 0, runs = 0, wk = 0, overRuns = 0;
+    const bt = team(M, inn.bat).short, items = [];
+    inn.balls.forEach((b, i) => {
+      const isLegal = b.x !== 'wd' && b.x !== 'nb', tot = (b.r || 0) + (b.xr || 0) + (b.x === 'wd' || b.x === 'nb' ? 1 : 0);
+      if (isLegal) legal++; runs += tot; overRuns += tot; if (b.w && b.w !== 'retired') wk++;
+      const no = isLegal ? Math.floor((legal - 1) / 6) + '.' + (((legal - 1) % 6) + 1) : Math.floor(legal / 6) + '.' + ((legal % 6) + 1);
+      let t;
+      if (b.w && b.w !== 'retired') { const s = inningsStats(Object.assign({}, M, { innings: M.innings.map((x, j) => j === k ? Object.assign({}, x, { balls: inn.balls.slice(0, i + 1) }) : x) }), k); const o = b.out || b.st, x = s.bat[o]; t = `<span class="kw">OUT!</span> ${esc(o)} ${esc(x.out)} ${x.r}(${x.b})`; }
+      else if (b.x === 'wd') t = `wide${b.xr ? ', ' + (1 + b.xr) + ' runs' : ''}`;
+      else if (b.x === 'nb') t = `no ball${b.r ? ', ' + (b.r === 4 ? '<span class="k4">FOUR</span>' : b.r === 6 ? '<span class="k6">SIX</span>' : b.r + ' run' + (b.r > 1 ? 's' : '')) + ' off the bat' : ''}${b.xr ? ', ' + b.xr + ' bye' + (b.xr > 1 ? 's' : '') : ''}`;
+      else if (b.x === 'b' || b.x === 'lb') t = `${b.xr} ${b.x === 'b' ? 'bye' : 'leg bye'}${b.xr > 1 ? 's' : ''}`;
+      else if (b.w === 'retired') t = `${esc(b.out || b.st)} retired hurt`;
+      else t = b.r === 4 ? '<span class="k4">FOUR</span>' : b.r === 6 ? '<span class="k6">SIX</span>' : b.r ? b.r + ' run' + (b.r > 1 ? 's' : '') : 'no run';
+      items.push(`<div class="c"><span class="o">${no}</span><span class="t"><b>${esc(b.bw)} to ${esc(b.st)}</b>, ${t}</span></div>`);
+      if (isLegal && legal % 6 === 0) { items.push(`<div class="eo"><b>End of over ${legal / 6}</b> · ${overRuns} run${overRuns === 1 ? '' : 's'} · ${esc(bt)} ${runs}/${wk}</div>`); overRuns = 0; }
+    });
+    if (items.length) out.push(`<div class="card comm"><h3>${esc(team(M, inn.bat).name)} – ${k === 0 ? '1st' : '2nd'} innings</h3>${items.reverse().join('')}</div>`);
+  });
+  return out.reverse().join('') || '<div class="empty">Commentary starts with the first ball.</div>';
+}
+function oversHTML() {
+  const out = M.innings.map((inn, k) => {
+    const s = inningsStats(M, k); let runs = 0, wk = 0, n = 0;
+    const rows = s.overs.filter(o => o.length).map(o => { n++; o.forEach(b => { runs += (b.r || 0) + (b.xr || 0) + (b.x === 'wd' || b.x === 'nb' ? 1 : 0); if (b.w && b.w !== 'retired') wk++; }); const r = o.reduce((t, b) => t + (b.r || 0) + (b.xr || 0) + (b.x === 'wd' || b.x === 'nb' ? 1 : 0), 0);
+      return `<tr><td><b>${n}</b></td><td style="text-align:left">${esc(o[0].bw)}</td><td style="text-align:left"><div class="over">${o.map(b => `<span class="ball ${ballClass(b)}">${esc(ballLabel(b))}</span>`).join('')}</div></td><td><b>${r}</b></td><td>${runs}/${wk}</td></tr>`; });
+    return rows.length ? `<div class="ihead">${esc(team(M, inn.bat).name)} – ${k === 0 ? '1st' : '2nd'} innings<span>${s.runs}-${s.wkts}</span></div><div class="sc"><table><tr><th>Over</th><th style="text-align:left">Bowler</th><th style="text-align:left">Balls</th><th>Runs</th><th>Score</th></tr>${rows.reverse().join('')}</table></div>` : '';
+  }).reverse().join('');
+  return out || '<div class="empty">Overs appear once the match starts.</div>';
+}
+function squadsHTML() {
+  const used = {}; M.innings.forEach((inn, k) => { const s = inningsStats(M, k); Object.keys(s.bat).forEach(n => used[n] = 1); Object.keys(s.bowl).forEach(n => used[n] = 1); });
+  const col = key => `<div class="card"><div class="ihead" style="border-radius:10px;margin:-4px -4px 8px">${esc(team(M, key).name)}<span>${team(M, key).players.length} players</span></div><ol>${team(M, key).players.map(n => `<li>${esc(n)}${used[n] ? '' : ' <span class="small muted">· yet to play</span>'}</li>`).join('')}</ol></div>`;
+  return `<div class="sq">${col('A')}${col('B')}</div>`;
+}
+function infoHTML() {
+  const r = result(M), mom = M.status === 'done' ? points(M)[0] : null;
+  const rows = [['Match', `${esc(M.teams.A.name)} vs ${esc(M.teams.B.name)}`], ['Series / tournament', esc(M.title || '–')], ['Ground', esc(M.venue || '–')], ['Date & time', esc(dtm(M.createdAt))], ['Format', `${M.overs} overs per side · ${M.perSide} players`],
+    ['Toss', `${esc(team(M, M.toss.winner).name)} won the toss and chose to ${M.toss.decision}`], ['Status', M.status === 'done' ? esc(r || 'Completed') : 'Live'], ...(mom ? [['Man of the Match', esc(mom.name)]] : []), ['Scored by', `${esc(M.ownerName || '')}${M.ownerOrg ? ' · ' + esc(M.ownerOrg) : ''}`]];
+  return `<div class="card info"><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table></div>`;
 }
 function momHTML() {
   const P = points(M);
@@ -453,13 +626,22 @@ function renderMatch() {
   if (VIEWTAB === 'live') body = (inn.cur ? creaseHTML(s, inn.cur) : (M.status === 'live' ? `<div class="empty">${scorer ? 'Choose the opening batters and bowler to start.' : 'Innings about to start…'}</div>` : '')) + (scorer ? padHTML(s) : '') + recentHTML();
   if (VIEWTAB === 'card') body = scorecardHTML();
   if (VIEWTAB === 'mom') body = momHTML();
-  app.innerHTML = `<div class="row small muted" style="margin-bottom:8px;justify-content:space-between"><a href="./" style="color:inherit">← Matches</a><span>${esc(M.title || '')}${M.venue ? ' · ' + esc(M.venue) : ''}</span></div>
-    ${boardHTML()}
-    ${M.ownerName ? `<div class="scorer">${avatar(M.ownerPhoto, M.ownerName)}<span>Scored by <b style="color:var(--ink)">${esc(M.ownerName)}</b>${M.ownerOrg ? ' · ' + esc(M.ownerOrg) : ''}</span></div>` : ''}
-    <div class="share"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText())}">📲 Share on WhatsApp</a><button class="btn ghost sm" id="cpy">🔗 Copy live link</button>${isOwner() && M.status === 'done' ? '<button class="btn ghost sm" id="reopen">Reopen scoring</button>' : ''}${isOwner() ? '<button class="btn ghost sm" id="delM">Delete</button>' : ''}</div>
-    <div class="tabs"><button data-t="live" class="${VIEWTAB === 'live' ? 'on' : ''}">${scorer ? 'Score' : 'Live'}</button><button data-t="card" class="${VIEWTAB === 'card' ? 'on' : ''}">Scorecard</button><button data-t="mom" class="${VIEWTAB === 'mom' ? 'on' : ''}">Man of the Match</button></div>
+  if (VIEWTAB === 'info') body = infoHTML();
+  if (VIEWTAB === 'squads') body = squadsHTML();
+  if (VIEWTAB === 'overs') body = oversHTML();
+  if (VIEWTAB === 'comm') body = commentaryHTML();
+  drawTicker();
+  const T = [['info', 'Info'], ['live', scorer ? 'Score' : 'Live'], ['card', 'Scorecard'], ['squads', 'Squads'], ['overs', 'Overs'], ['comm', 'Commentary'], ['mom', 'Man of the Match']];
+  app.innerHTML = `<div class="small" style="margin-bottom:6px"><a href="./" style="color:var(--muted)">← All matches</a></div>
+    ${headHTML()}
+    <div class="mtabs">${T.map(([k, n]) => `<button data-t="${k}" class="${VIEWTAB === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${['live', 'info'].includes(VIEWTAB) ? boardHTML() : ''}
+    ${['live', 'info'].includes(VIEWTAB) && M.ownerName ? `<div class="scorer">${avatar(M.ownerPhoto, M.ownerName)}<span>Scored by <b style="color:var(--ink)">${esc(M.ownerName)}</b>${M.ownerOrg ? ' · ' + esc(M.ownerOrg) : ''}</span></div>` : ''}
+    <div class="share"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText())}">📲 Share on WhatsApp</a><button class="btn ghost sm" id="cpy">🔗 Copy live link</button><button class="btn ghost sm" id="snd">${SOUND_ON ? '🔊 Sound on' : '🔇 Sound off'}</button>${isOwner() && M.status === 'done' ? '<button class="btn ghost sm" id="reopen">Reopen scoring</button>' : ''}${isOwner() ? '<button class="btn ghost sm" id="delM">Delete</button>' : ''}</div>
     ${body}`;
+  document.querySelectorAll('[data-sci]').forEach(b => b.onclick = () => { SCI = +b.dataset.sci; renderMatch(); });
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VIEWTAB = b.dataset.t; renderMatch(); });
+  $('snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('cs_sound', SOUND_ON ? 'on' : 'off'); } catch (e) { } ac(); $('snd').textContent = SOUND_ON ? '🔊 Sound on' : '🔇 Sound off'; if (SOUND_ON) sound('four'); };
   $('cpy').onclick = async () => { try { await navigator.clipboard.writeText(link(M.id)); toast('Live link copied'); } catch (e) { toast(link(M.id)); } };
   if ($('delM')) $('delM').onclick = () => dlg(`<h2>Delete this match?</h2><p class="muted">The scorecard and live link will stop working. This cannot be undone.</p><div class="row" style="margin-top:14px"><button class="btn red" id="delY">Delete match</button><button class="btn ghost" data-close>Cancel</button></div>`) || ($('delY').onclick = async () => { await deleteDoc(doc(db, 'matches', M.id)); closeDlg(); location.href = './'; });
   if ($('reopen')) $('reopen').onclick = () => save({ status: 'live', result: '', mom: '' });
@@ -538,7 +720,7 @@ function extraDlg(x) {
 function wicketDlg() {
   const k = M.innings.length - 1, inn = M.innings[k], cur = inn.cur, fld = team(M, otherKey(inn.bat)).players, s = inningsStats(M, k);
   let kind = '', out = cur.st, f = '', runs = 0, nb = false;
-  const kinds = ['bowled', 'caught', 'lbw', 'run out', 'stumped', 'hit wicket', 'retired'];
+  const kinds = ['bowled', 'caught', 'cnb', 'lbw', 'run out', 'stumped', 'hit wicket', 'retired'];
   dlg(`<h2>Wicket</h2><label>How out?</label><div class="choice" id="wK">${kinds.map(w => `<button type="button" data-n="${w}">${W_NAMES[w]}</button>`).join('')}</div>
     <div id="wMore"></div><div class="row" style="margin-top:16px"><button class="btn red" id="wGo" disabled>Confirm wicket</button><button class="btn ghost" data-close>Cancel</button></div>`);
   const more = () => {
@@ -554,7 +736,7 @@ function wicketDlg() {
   };
   const ok = () => { $('wGo').disabled = !kind || (['caught', 'stumped'].includes(kind) && !f); };
   bindPick('wK', n => { kind = n; if (!['run out', 'retired'].includes(kind)) out = cur.st; more(); });
-  $('wGo').onclick = () => { closeDlg(); addBall({ r: kind === 'run out' ? runs : 0, x: kind === 'run out' && nb ? 'nb' : '', xr: 0, w: kind, out, f }); };
+  $('wGo').onclick = () => { closeDlg(); const cnb = kind === 'cnb'; addBall({ r: kind === 'run out' ? runs : 0, x: kind === 'run out' && nb ? 'nb' : '', xr: 0, w: cnb ? 'caught' : kind, out, f: cnb ? cur.bw : f }); };
 }
 function addBall(b) {
   const k = M.innings.length - 1, inn = M.innings[k], cur = inn.cur;
@@ -611,14 +793,14 @@ function finishMatch() {
 let listUnsub = null, liveUnsub = null;
 function listen() {
   if (liveUnsub) liveUnsub(); if (listUnsub) { listUnsub(); listUnsub = null; }
-  liveUnsub = onSnapshot(query(collection(db, 'matches'), where('status', '==', 'live')), s => { LIVE = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20); if (!MID) home(); }, () => { });
-  if (USER) listUnsub = onSnapshot(query(collection(db, 'matches'), where('ownerId', '==', USER.uid)), s => { LIST = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.createdAt - a.createdAt); if (!MID) home(); }, () => { });
+  liveUnsub = onSnapshot(query(collection(db, 'matches'), where('status', '==', 'live')), s => { LIVE = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20); if (!MID && !viewId) home(); else drawTicker(); }, () => { });
+  if (USER) listUnsub = onSnapshot(query(collection(db, 'matches'), where('ownerId', '==', USER.uid)), s => { LIST = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.createdAt - a.createdAt); if (!MID && !viewId) home(); else drawTicker(); }, () => { });
 }
 if (firebaseConfig.apiKey.startsWith('PASTE')) { $('app').innerHTML = '<div class="empty">CrickSetu is not connected yet. Paste your Firebase config at the top of index.html.</div>'; }
 else {
   onAuthStateChanged(auth, async u => { USER = u; PROFILE = null;
     if (u) { try { const p = await getDoc(doc(db, 'users', u.uid)); PROFILE = p.exists() ? p.data() : null; } catch (e) { } }
-    setWho(); if (viewId) { if (!MID) openMatch(viewId); else if (M) renderMatch(); } else { listen(); home(); } });
+    setWho(); listen(); if (viewId) { if (!MID) openMatch(viewId); else if (M) renderMatch(); } else home(); });
 }
 addEventListener('popstate', () => location.reload());
 </script>
