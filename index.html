@@ -94,6 +94,13 @@ td .how{display:block;font-size:.76rem;color:var(--muted)}
 .choice button.on{border-color:var(--g);background:#fff1f1}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:#111;color:#fff;padding:11px 16px;border-radius:12px;z-index:80;transition:transform .25s;font-size:.9rem;max-width:92vw}
 #toast.on{transform:translate(-50%,0)}
+.tres{display:grid;gap:6px;margin-top:6px}.tres button{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer;text-align:left}.tres button:hover{border-color:var(--g)}.tres button small{color:var(--muted)}.tres button.new{border-style:dashed;color:var(--g);font-weight:700}
+.tchip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#fff1f1;border:1.5px solid var(--g);font-weight:700;margin-top:6px}.tchip button{border:0;background:none;color:var(--g);font:inherit;font-weight:700;cursor:pointer}
+.roster{display:grid;gap:6px;margin:8px 0}.roster label.rp{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink);font-weight:600}.roster label.rp:has(input:checked){border-color:var(--g);background:#fff8f8}.roster .av{width:32px;height:32px;font-size:.9rem}.roster input{width:18px;height:18px;accent-color:var(--g);margin:0}.roster small{color:var(--muted);font-weight:500;margin-left:auto}
+.phead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#c8161d,#8f0f15);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}.phead .av.lg{border:3px solid #fff}.phead h1{margin:0;font-size:1.6rem}.phead .small{opacity:.9}.phead .jn{display:inline-block;background:#fff;color:var(--g);border-radius:8px;padding:2px 8px;font-weight:800;margin-left:6px;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tiles div{border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center}.tiles b{display:block;font-size:1.35rem;color:var(--g)}.tiles span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.plink{color:inherit;text-decoration:none;border-bottom:1px dotted var(--g)}.rg{font-size:.7rem;color:var(--g);font-weight:800;margin-left:4px}
 .empty{padding:24px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px}
 .share{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 /* celebrations */
@@ -393,6 +400,7 @@ function checkFx(m) {
 }
 
 /* ================= APP STATE ================= */
+let MYPLAYER = null, TEAMS = null, PAGE = '';
 let PROFILE = null, USER = null, M = null, MID = null, unsub = null, VIEWTAB = 'live', LIST = [], LIVE = [], SCI = null;
 const params = new URLSearchParams(location.search);
 const viewId = params.get('m');
@@ -446,10 +454,115 @@ function profileForm(edit) {
     e.preventDefault(); const btn = e.target.querySelector('button'); btn.disabled = true;
     const d = { name: $('pfN').value.trim(), mobile: $('pfM').value.trim(), email: $('pfE').value.trim(), org: $('pfO').value.trim(), city: $('pfC').value.trim(), role: $('pfR').value, photo, plan: p.plan || 'free', updatedAt: now() };
     if (!edit) d.createdAt = now();
-    try { await setDoc(doc(db, 'users', USER.uid), Object.assign({}, p, d)); PROFILE = Object.assign({}, p, d); setWho(); toast('Profile saved'); if (viewId) location.reload(); else home(); }
+    try { await setDoc(doc(db, 'users', USER.uid), Object.assign({}, p, d)); PROFILE = Object.assign({}, p, d); setWho(); toast('Profile saved'); if (viewId) location.reload(); else if (d.role === 'Player' && !MYPLAYER) location.href = '?reg=1'; else home(); }
     catch (x) { btn.disabled = false; toast('Could not save: ' + (x.code || x.message)); }
   };
 }
+
+
+/* ================= PLAYERS & TEAMS ================= */
+const P_ROLES = ['Batsman', 'Bowler', 'All-rounder', 'Wicket-keeper'];
+const BAT_ST = ['Right-hand bat', 'Left-hand bat'];
+const BOWL_ST = ['Does not bowl', 'Right-arm fast', 'Right-arm medium', 'Right-arm off-spin', 'Right-arm leg-spin', 'Left-arm fast', 'Left-arm medium', 'Left-arm orthodox spin', 'Left-arm wrist spin'];
+async function loadTeams(force) { if (TEAMS && !force) return TEAMS; try { const q = await getDocs(collection(db, 'teams')); TEAMS = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => a.name.localeCompare(b.name)); } catch (e) { TEAMS = []; } return TEAMS; }
+// search box for a registered team; allowCreate lets a player add a new team
+function teamPicker(boxId, allowCreate, onPick, sel) {
+  const box = $(boxId); let cur = sel || null;
+  const draw = () => {
+    if (cur) { box.innerHTML = `<div class="tchip"><span>🛡️ ${esc(cur.name)}${cur.city ? ` <span class="small muted">· ${esc(cur.city)}</span>` : ''}${cur.id ? '' : ' <span class="small muted">(new)</span>'}</span><button type="button">Change</button></div>`; box.querySelector('button').onclick = () => { cur = null; onPick(null); draw(); }; return; }
+    box.innerHTML = `<input type="search" placeholder="${allowCreate ? 'Type your team name…' : 'Search team name or city (optional)'}" autocomplete="off"><div class="tres"></div>`;
+    const inp = box.querySelector('input'), res = box.querySelector('.tres');
+    const show = async () => { const q = norm(inp.value).trim(); const T = await loadTeams(); if (!q) { res.innerHTML = ''; return; }
+      const hits = T.filter(t => norm(t.name + ' ' + (t.city || '')).includes(q)).slice(0, 8);
+      res.innerHTML = hits.map(t => `<button type="button" data-id="${esc(t.id)}"><span>🛡️ ${esc(t.name)}</span><small>${esc(t.city || '')}</small></button>`).join('')
+        + (allowCreate && inp.value.trim().length >= 2 && !T.some(t => t.name.toLowerCase() === inp.value.trim().toLowerCase()) ? `<button type="button" class="new" data-new="1">+ Create new team “${esc(inp.value.trim())}”</button>` : '')
+        + (!hits.length && !allowCreate ? '<p class="small muted">No registered team found. Just type the team name below.</p>' : '');
+      res.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.new ? { id: '', name: inp.value.trim().replace(/\s+/g, ' ').slice(0, 40) } : T.find(t => t.id === b.dataset.id); onPick(cur); draw(); }); };
+    let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(show, 120); }; inp.onfocus = () => loadTeams();
+  };
+  draw();
+}
+function regRoute() {
+  if (USER) return playerForm();
+  drawTicker(); sessionStorage.setItem('wantPlayer', '1');
+  $('app').innerHTML = `<div class="hero"><h1>Become a <b>CrickSetu player</b></h1><p>Make your free player card: photo, bio and team. Every run, wicket and catch you make in CrickSetu matches is added to your record automatically.</p><button class="btn l" id="in3">Continue with Google</button></div>`;
+  $('in3').onclick = login;
+}
+function playerForm() {
+  PAGE = 'reg'; stop(); MID = null; drawTicker();
+  const p = MYPLAYER || {}, pr = PROFILE || {}; let photo = p.photo || pr.photo || '';
+  let tm = p.teamId ? { id: p.teamId, name: p.teamName, city: p.teamCity || '' } : null;
+  const opt = (arr, v) => arr.map(r => `<option ${r === v ? 'selected' : ''}>${r}</option>`).join('');
+  $('app').innerHTML = `<div class="card" style="max-width:600px;margin:0 auto"><h2>${MYPLAYER ? 'Edit player card' : '🏏 Player registration'}</h2><p class="muted small">Your player card is public: anyone can see your name, photo, team, bio and stats. Your mobile number is never shown.</p>
+    <form id="plF"><div class="row" style="margin:12px 0"><span id="plAv">${avatar(photo, p.name || pr.name || USER.displayName, 1)}</span><label class="btn ghost sm" style="margin:0;color:var(--ink);text-transform:none;letter-spacing:0">📷 ${photo ? 'Change' : 'Add'} photo<input type="file" id="plPh" accept="image/*" hidden></label></div>
+      <label for="plN">Full name</label><input id="plN" required maxlength="40" value="${esc(p.name || pr.name || USER.displayName || '')}">
+      ${PROFILE ? '' : `<label for="plM">Mobile (private)</label><input id="plM" required inputmode="tel" maxlength="10" pattern="[6-9][0-9]{9}" value="${esc((USER.phoneNumber || '').replace('+91', ''))}">`}
+      <div class="grid2"><div><label for="plC">City</label><input id="plC" required maxlength="40" value="${esc(p.city || pr.city || '')}" placeholder="e.g. Gurugram"></div><div><label for="plJ">Jersey number</label><input id="plJ" inputmode="numeric" maxlength="3" value="${esc(p.jersey || '')}" placeholder="e.g. 7"></div></div>
+      <div class="grid2"><div><label for="plR">Playing role</label><select id="plR">${opt(P_ROLES, p.role)}</select></div><div><label for="plB">Batting</label><select id="plB">${opt(BAT_ST, p.bat)}</select></div></div>
+      <label for="plW">Bowling</label><select id="plW">${opt(BOWL_ST, p.bowl)}</select>
+      <label>Your team</label><div id="plT"></div><p class="small muted" style="margin-top:4px">Search your team. If it is not there, type the name and tap “Create new team”. You can leave it empty if you don't play for a team.</p>
+      <label for="plBio">About you (bio)</label><textarea id="plBio" maxlength="300" placeholder="e.g. Opening batsman, love pulling short balls. Playing since 2015.">${esc(p.bio || '')}</textarea>
+      <div class="row" style="margin-top:16px"><button class="btn g" type="submit">${MYPLAYER ? 'Save' : 'Create my player card'}</button><a class="btn ghost" href="?">Cancel</a></div></form></div>`;
+  teamPicker('plT', true, t => tm = t, tm);
+  $('plPh').onchange = async e => { try { photo = await photoData(e.target.files[0], 192); $('plAv').innerHTML = avatar(photo, '', 1); } catch (x) { toast(x.message); } };
+  $('plF').onsubmit = async e => {
+    e.preventDefault(); const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      const name = $('plN').value.trim().replace(/\s+/g, ' '), city = $('plC').value.trim();
+      if (tm && !tm.id) { const same = (await loadTeams(true)).find(t => t.name.toLowerCase() === tm.name.toLowerCase() && norm(t.city) === norm(city));
+        if (same) tm = same; else { const r = await addDoc(collection(db, 'teams'), { name: tm.name, nameLower: tm.name.toLowerCase(), city, createdBy: USER.uid, createdAt: now() }); tm = { id: r.id, name: tm.name, city }; TEAMS = null; } }
+      const d = { name, nameLower: name.toLowerCase(), photo, city, jersey: $('plJ').value.replace(/\D/g, '').slice(0, 3), role: $('plR').value, bat: $('plB').value, bowl: $('plW').value, bio: $('plBio').value.trim().slice(0, 300),
+        teamId: tm ? tm.id : '', teamName: tm ? tm.name : '', teamCity: tm ? (tm.city || '') : '', createdAt: p.createdAt || now(), updatedAt: now() };
+      await setDoc(doc(db, 'players', USER.uid), d);
+      if (!PROFILE) { const u = { name, mobile: $('plM').value.trim(), email: USER.email || '', org: d.teamName, city, role: 'Player', photo, plan: 'free', createdAt: now(), updatedAt: now() }; await setDoc(doc(db, 'users', USER.uid), u); PROFILE = u; }
+      MYPLAYER = d; sessionStorage.removeItem('wantPlayer'); toast('Player card saved'); location.href = '?p=' + USER.uid;
+    } catch (x) { btn.disabled = false; toast('Could not save: ' + (x.code || x.message)); }
+  };
+}
+// career numbers from every CrickSetu match the player was ticked in
+function careerStats(uid, matches) {
+  const C = { m: 0, won: 0, inns: 0, no: 0, r: 0, b: 0, f: 0, s: 0, hs: 0, hsNo: false, c50: 0, c100: 0, ducks: 0, bi: 0, bb: 0, br: 0, w: 0, mdn: 0, best: null, c: 0, st: 0, ro: 0, mom: 0, recent: [] };
+  for (const m of matches) {
+    const k = ['A', 'B'].find(x => m.teams[x].pids && m.teams[x].pids[uid]); if (!k) continue;
+    const n = m.teams[k].pids[uid]; C.m++; if (winnerKey(m) === k) C.won++; if (m.status === 'done' && m.mom === n) C.mom++;
+    const bat = [], bowl = [];
+    m.innings.forEach((inn, i) => { const s = inningsStats(m, i);
+      if (inn.bat === k) { const x = s.bat[n]; if (!x) return; C.inns++; C.r += x.r; C.b += x.b; C.f += x.f; C.s += x.s; const no = !x.out || x.out === 'retired hurt'; if (no) C.no++;
+        if (x.r > C.hs || (x.r === C.hs && no)) { C.hs = x.r; C.hsNo = no; } if (x.r >= 100) C.c100++; else if (x.r >= 50) C.c50++; if (x.r === 0 && !no) C.ducks++; bat.push(x.r + (no ? '*' : '') + ' (' + x.b + ')'); }
+      else { const y = s.bowl[n]; if (y) { C.bi++; C.bb += y.b; C.br += y.r; C.w += y.w; C.mdn += y.m; if (!C.best || y.w > C.best.w || (y.w === C.best.w && y.r < C.best.r)) C.best = { w: y.w, r: y.r }; bowl.push(y.w + '/' + y.r); }
+        const f = s.field[n]; if (f) { C.c += f.c; C.st += f.st; C.ro += f.ro; } } });
+    C.recent.push({ m, k, line: [bat.join(' & '), bowl.join(' & ')].filter(Boolean).join(' · ') || 'Did not bat or bowl', mom: m.status === 'done' && m.mom === n });
+  }
+  C.recent.sort((a, b) => (b.m.createdAt || 0) - (a.m.createdAt || 0));
+  return C;
+}
+async function playerPage(uid) {
+  PAGE = 'player'; stop(); MID = null; drawTicker();
+  $('app').innerHTML = '<div class="empty">Loading player…</div>';
+  let p = null, ms = [], mates = [];
+  try { const d = await getDoc(doc(db, 'players', uid)); p = d.exists() ? d.data() : null; } catch (e) { }
+  if (!p) { $('app').innerHTML = `<div class="empty">Player not found.${USER && USER.uid === uid ? ' <a href="?reg=1">Create your player card</a>' : ''}</div>`; return; }
+  try { const q = await getDocs(query(collection(db, 'matches'), where('playerIds', 'array-contains', uid))); ms = q.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { }
+  if (p.teamId) try { const q = await getDocs(query(collection(db, 'players'), where('teamId', '==', p.teamId))); mates = q.docs.map(d => Object.assign({ uid: d.id }, d.data())).filter(x => x.uid !== uid).sort((a, b) => a.name.localeCompare(b.name)); } catch (e) { }
+  const C = careerStats(uid, ms), own = USER && USER.uid === uid, outs = C.inns - C.no;
+  const tile = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  const url = location.origin + location.pathname + '?p=' + uid;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(`🏏 ${p.name}${p.teamName ? ' (' + p.teamName + ')' : ''} on CrickSetu\nMatches ${C.m} · Runs ${C.r} · Wickets ${C.w}\n${url}`);
+  $('app').innerHTML = `<div class="phead">${avatar(p.photo, p.name, 1)}<div style="flex:1;min-width:200px"><h1>${esc(p.name)}${p.jersey ? `<span class="jn">#${esc(p.jersey)}</span>` : ''}</h1>
+      <div class="small">${esc(p.role || '')}${p.teamName ? ' · 🛡️ ' + esc(p.teamName) : ''}${p.city ? ' · 📍 ' + esc(p.city) : ''}</div>
+      <div class="small" style="margin-top:4px">${[p.bat, p.bowl && p.bowl !== 'Does not bowl' ? p.bowl : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <div class="row">${own ? '<a class="btn l sm" href="?reg=1">✏️ Edit</a>' : ''}<a class="btn l sm" target="_blank" rel="noopener" href="${wa}">Share</a></div></div>
+    ${p.bio ? `<div class="card"><h3>About</h3><p style="margin:0;white-space:pre-line">${esc(p.bio)}</p></div>` : ''}
+    <div class="card"><h3>Batting</h3><div class="tiles">${tile(C.m, 'Matches')}${tile(C.inns, 'Innings')}${tile(C.r, 'Runs')}${tile(C.inns ? C.hs + (C.hsNo ? '*' : '') : '–', 'Highest')}${tile(outs ? (C.r / outs).toFixed(1) : C.inns ? C.r + '*' : '–', 'Average')}${tile(sr(C.r, C.b), 'Strike rate')}${tile(C.c50 + ' / ' + C.c100, '50s / 100s')}${tile(C.f + ' / ' + C.s, '4s / 6s')}</div></div>
+    <div class="card"><h3>Bowling & fielding</h3><div class="tiles">${tile(C.w, 'Wickets')}${tile(C.best ? C.best.w + '/' + C.best.r : '–', 'Best')}${tile(ov(C.bb), 'Overs')}${tile(eco(C.br, C.bb), 'Economy')}${tile(C.mdn, 'Maidens')}${tile(C.c, 'Catches')}${tile(C.st + C.ro, 'Stump / RO')}${tile(C.mom, '🏆 MoM')}</div></div>
+    <div class="card"><h3>Recent matches</h3><div class="mlist">${C.recent.length ? C.recent.slice(0, 15).map(x => `<a class="m" href="?m=${esc(x.m.id)}"><div><b>${esc(x.m.teams[x.k].name)} vs ${esc(x.m.teams[otherKey(x.k)].name)}</b><div class="small muted">${esc(x.m.title || '')}${x.m.city ? ' · ' + esc(x.m.city) : ''}${x.m.createdAt ? ' · ' + new Date(x.m.createdAt).toLocaleDateString('en-IN') : ''}</div><div class="small">${esc(x.line)}${x.mom ? ' · 🏆 Man of the Match' : ''}</div></div><span class="pill ${x.m.status === 'live' ? 'live' : 'done'}">${x.m.status === 'live' ? 'Live' : 'Result'}</span></a>`).join('') : '<div class="empty small">No matches yet. When a scorer picks your team and ticks your name, your runs and wickets show up here.</div>'}</div></div>
+    ${p.teamId ? `<div class="card"><h3>🛡️ ${esc(p.teamName)} – squad</h3><div class="mlist">${mates.length ? mates.map(x => `<a class="m" href="?p=${esc(x.uid)}"><div class="row" style="gap:10px">${avatar(x.photo, x.name)}<div><b>${esc(x.name)}</b><div class="small muted">${esc(x.role || '')}</div></div></div></a>`).join('') : '<div class="empty small">No other player has joined this team yet.</div>'}</div></div>` : ''}
+    <div class="row"><a class="btn ghost" href="?">← Home</a></div>`;
+}
+/* ---- registered players in search ---- */
+let PSRCH = {};
+async function searchPlayers(q) { q = q.toLowerCase().trim(); if (q.length < 2) return []; if (PSRCH[q]) return PSRCH[q];
+  try { const r = await getDocs(query(collection(db, 'players'), where('nameLower', '>=', q), where('nameLower', '<=', q + '\uf8ff'), limit(8))); PSRCH[q] = r.docs.map(d => Object.assign({ uid: d.id }, d.data())); } catch (e) { PSRCH[q] = []; } return PSRCH[q]; }
 
 /* ================= HOME ================= */
 /* ================= SEARCH (team / player / place / near me) ================= */
@@ -484,6 +597,8 @@ function drawResults() {
   if (NEAR) list = list.filter(m => kmTo(m) <= 50).sort((a, b) => kmTo(a) - kmTo(b));
   box.innerHTML = `<p class="small muted" style="margin:8px 0 2px">${list.length} match${list.length === 1 ? '' : 'es'} found${NEAR ? ' within 50 km of you' : ''}${NEAR ? ' · <a href="#" id="nearX">clear</a>' : ''}</p>` + (list.length ? list.slice(0, 40).map(m => mItem(m, NEAR ? kmTo(m) : null)).join('') : `<div class="empty small">No matches found.${NEAR ? ' Only matches saved with a ground location show up in Near me.' : ''}</div>`);
   if ($('nearX')) $('nearX').onclick = e => { e.preventDefault(); NEAR = null; drawResults(); };
+  if (q && !NEAR && (SF === 'all' || SF === 'player')) searchPlayers(SQ).then(ps => { if (!ps.length || !$('res') || norm(SQ).trim() !== q) return;
+    $('res').insertAdjacentHTML('afterbegin', `<p class="small muted" style="margin:8px 0 2px">Registered players</p>` + ps.map(x => `<a class="m" href="?p=${esc(x.uid)}"><div class="row" style="gap:10px">${avatar(x.photo, x.name)}<div><b>${esc(x.name)}</b><div class="small muted">${esc([x.role, x.teamName, x.city].filter(Boolean).join(' · '))}</div></div></div><span class="pill">Player</span></a>`).join('')); });
 }
 function bindSearch() {
   const q = $('q'); if (!q) return;
@@ -501,18 +616,18 @@ function bindSearch() {
 
 function home() {
   const typing = document.activeElement && document.activeElement.id === 'q', caret = typing ? document.activeElement.selectionStart : 0;
-  stop(); MID = null; M = null; drawTicker();
+  stop(); MID = null; M = null; PAGE = ''; drawTicker();
   const app = $('app');
   const liveList = LIVE.length ? LIVE.map(m => mItem(m)).join('') : '<div class="empty small">No live matches right now.</div>';
-  if (USER && !PROFILE) return profileForm(false);
+  if (USER && !PROFILE) { if (sessionStorage.getItem('wantPlayer')) return playerForm(); return profileForm(false); }
   if (!USER) {
-    app.innerHTML = `<div class="hero"><h1>Score every ball.<br><b>Share it live.</b></h1><p>CrickSetu turns your phone into a scoreboard. Ball-by-ball scoring, live link for everyone, full scorecard and automatic Man of the Match.</p><button class="btn l" id="in2">Start scoring – it's free</button><p class="small" style="margin-top:10px;color:var(--muted)">Watching a match? Just open the live link – no login needed.</p></div>
+    app.innerHTML = `<div class="hero"><h1>Score every ball.<br><b>Share it live.</b></h1><p>CrickSetu turns your phone into a scoreboard. Ball-by-ball scoring, live link for everyone, full scorecard and automatic Man of the Match.</p><div class="row"><button class="btn l" id="in2">Start scoring – it's free</button><a class="btn ghost" href="?reg=1" style="background:#fff">🏏 Register as player</a></div><p class="small" style="margin-top:10px;color:var(--muted)">Watching a match? Just open the live link – no login needed.</p></div>
       ${searchHTML()}
       <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>
       ${platHTML()}`;
     $('in2').onclick = login; bindSearch(); if (typing) { $('q').focus(); $('q').setSelectionRange(caret, caret); } return;
   }
-  app.innerHTML = `<div class="hero"><h1>Ready for the <b>next match?</b></h1><p>Create a match, add both teams and start scoring. Share the live link on WhatsApp.</p><button class="btn l" id="newM">+ New match</button></div>
+  app.innerHTML = `<div class="hero"><h1>Ready for the <b>next match?</b></h1><p>Create a match, add both teams and start scoring. Share the live link on WhatsApp.</p><div class="row"><button class="btn l" id="newM">+ New match</button><a class="btn ghost" style="background:#fff" href="${MYPLAYER ? '?p=' + esc(USER.uid) : '?reg=1'}">🏏 ${MYPLAYER ? 'My player card' : 'Register as player'}</a></div></div>
     ${searchHTML()}
     <div class="card"><h3>My matches</h3><div class="mlist">${LIST.length ? LIST.map(m => mItem(m)).join('') : '<div class="empty small">No matches yet.</div>'}</div></div>
     <div class="card"><h3>Live now</h3><div class="mlist">${liveList}</div></div>
@@ -531,10 +646,13 @@ function newMatchForm() {
       <div class="grid2"><div><label for="t_city">City</label><input id="t_city" required maxlength="40" value="${esc(PROFILE?.city || '')}" placeholder="e.g. Gurugram"></div><div><label>Ground location (for "Near me")</label><button type="button" class="btn ghost" id="t_loc" style="width:100%">📍 Use my current location</button></div></div>
       <div class="grid2"><div><label for="t_ov">Overs per innings</label><input id="t_ov" type="number" min="1" max="50" value="10" required></div><div><label for="t_ps">Players per side</label><input id="t_ps" type="number" min="2" max="15" value="11" required></div></div></div>
     <div class="grid2">
-      <div class="card"><label for="a_n">Team A name</label><input id="a_n" required maxlength="40" placeholder="e.g. Royal Strikers"><label for="a_p">Team A players (one per line)</label><textarea id="a_p" required placeholder="Rohit&#10;Aman&#10;Vikas&#10;…"></textarea></div>
-      <div class="card"><label for="b_n">Team B name</label><input id="b_n" required maxlength="40" placeholder="e.g. Thunder XI"><label for="b_p">Team B players (one per line)</label><textarea id="b_p" required placeholder="Sunil&#10;Deepak&#10;Raj&#10;…"></textarea></div>
+      ${['a', 'b'].map((x, i) => `<div class="card"><label>Team ${'AB'[i]} – registered team</label><div id="${x}_tp"></div>
+        <label for="${x}_n">Team ${'AB'[i]} name</label><input id="${x}_n" required maxlength="40" placeholder="${i ? 'e.g. Thunder XI' : 'e.g. Royal Strikers'}">
+        <div id="${x}_ros"></div>
+        <label for="${x}_p">Other players – not registered (one per line)</label><textarea id="${x}_p" placeholder="${i ? 'Sunil&#10;Deepak&#10;Raj&#10;…' : 'Rohit&#10;Aman&#10;Vikas&#10;…'}"></textarea></div>`).join('')}
     </div>
     <div class="card"><div class="grid2"><div><label for="toss">Toss won by</label><select id="toss"><option value="A">Team A</option><option value="B">Team B</option></select></div><div><label for="dec">Elected to</label><select id="dec"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></div></div></div>
+    <p class="small muted" style="margin:-4px 0 12px">Tip: players can register themselves at <b>${esc(location.host + location.pathname)}?reg=1</b> and pick their team. Then choose that team here and tick who is playing.</p>
     <details class="card"><summary style="cursor:pointer;font-weight:700">⭐ Match sponsor (optional)</summary><div style="margin-top:6px">${sponsorFields(null, 'ns')}</div></details>
     <div class="row"><button class="btn g" type="submit">Create match & start</button><a class="btn ghost" href="?">Cancel</a></div>
   </form>`;
@@ -544,10 +662,21 @@ function newMatchForm() {
       () => { $('t_loc').textContent = '📍 Use my current location'; toast('Please allow location (optional – you can skip it)'); }, { enableHighAccuracy: true, timeout: 15000 }); };
   const sync = () => { const a = $('a_n').value || 'Team A', b = $('b_n').value || 'Team B'; $('toss').options[0].text = a; $('toss').options[1].text = b; };
   $('a_n').oninput = sync; $('b_n').oninput = sync;
+  const ROS = { a: { team: null, list: [] }, b: { team: null, list: [] } };
+  ['a', 'b'].forEach(x => {
+    const drawRos = () => { const R = ROS[x];
+      $(x + '_ros').innerHTML = !R.team ? '' : !R.list ? '<p class="small muted">Loading players…</p>' : R.list.length ? `<label style="margin-top:10px">Playing (tick who is playing)</label><div class="roster">${R.list.map(p => `<label class="rp"><input type="checkbox" data-uid="${esc(p.uid)}" checked>${avatar(p.photo, p.name)}${esc(p.name)}<small>${esc(p.role || '')}</small></label>`).join('')}</div>` : '<p class="small muted" style="margin-top:8px">No player has registered in this team yet. Add names below.</p>'; };
+    teamPicker(x + '_tp', false, async t => { ROS[x] = { team: t, list: null }; if (t) { $(x + '_n').value = t.name; sync(); } drawRos();
+      if (!t) return; try { const q = await getDocs(query(collection(db, 'players'), where('teamId', '==', t.id))); ROS[x].list = q.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((p, q) => p.name.localeCompare(q.name)); } catch (e) { ROS[x].list = []; toast('Could not load players: ' + (e.code || e.message)); } drawRos(); });
+  });
   $('nmF').onsubmit = async e => {
     e.preventDefault();
-    const pl = t => { const seen = {}; return t.split('\n').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean).slice(0, 15).map(n => { let k = n, i = 2; while (seen[k.toLowerCase()]) k = n + ' ' + i++; seen[k.toLowerCase()] = 1; return k; }); };
-    const A = pl($('a_p').value), B = pl($('b_p').value);
+    const side = x => { const R = ROS[x], reg = (R.list || []).filter(p => { const c = document.querySelector(`#${x}_ros input[data-uid="${CSS.escape(p.uid)}"]`); return c && c.checked; }).map(p => ({ n: p.name.trim().replace(/\s+/g, ' '), u: p.uid }));
+      const man = $(x + '_p').value.split('\n').map(v => v.trim().replace(/\s+/g, ' ')).filter(Boolean).map(n => ({ n, u: null }));
+      const seen = {}, names = [], pids = {}; reg.concat(man).slice(0, 15).forEach(p => { let k = p.n, i = 2; while (seen[k.toLowerCase()]) k = p.n + ' ' + i++; seen[k.toLowerCase()] = 1; names.push(k); if (p.u) pids[p.u] = k; });
+      return { names, pids, id: R.team ? R.team.id : '' }; };
+    const SA = side('a'), SB = side('b'), A = SA.names, B = SB.names;
+    if (Object.keys(SA.pids).some(u => SB.pids[u])) return toast('The same registered player is ticked in both teams');
     if (A.length < 2 || B.length < 2) return toast('Add at least 2 players in each team');
     const both = A.filter(x => B.map(y => y.toLowerCase()).includes(x.toLowerCase()));
     if (both.length) return toast('Same name in both teams: ' + both[0] + '. Please add a surname.');
@@ -556,7 +685,7 @@ function newMatchForm() {
     if (an.toLowerCase() === bn.toLowerCase()) return toast('Team names must be different');
     const toss = $('toss').value, dec = $('dec').value, bat = dec === 'bat' ? toss : otherKey(toss);
     const m = { ownerId: USER.uid, ownerName: PROFILE.name, ownerOrg: PROFILE.org, ownerPhoto: await photoData64(PROFILE.photo), title: $('t_title').value.trim(), venue: $('t_venue').value.trim(), city: $('t_city').value.trim(), loc: LOC, sponsor: readNs(), overs: +$('t_ov').value, perSide: +$('t_ps').value,
-      teams: { A: { name: an, short: short(an), players: A }, B: { name: bn, short: short(bn), players: B } },
+      teams: { A: { name: an, short: short(an), players: A, pids: SA.pids, id: SA.id }, B: { name: bn, short: short(bn), players: B, pids: SB.pids, id: SB.id } }, playerIds: [...Object.keys(SA.pids), ...Object.keys(SB.pids)],
       plan: 'free', toss: { winner: toss, decision: dec }, innings: [{ bat, balls: [], cur: null }], status: 'live', createdAt: now(), updatedAt: now() };
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
     try { const r = await addDoc(collection(db, 'matches'), m); history.pushState({}, '', '?m=' + r.id); openMatch(r.id); } catch (x) { btn.disabled = false; toast('Could not create: ' + (x.code || x.message)); }
@@ -642,7 +771,7 @@ function matchSponsorDlg() {
   if ($('msDel')) $('msDel').onclick = () => { closeDlg(); save({ sponsor: null }); toast('Sponsor removed'); };
 }
 function adminView() {
-  stop(); MID = null; M = null; drawTicker();
+  stop(); MID = null; M = null; PAGE = ''; drawTicker();
   if (!ISADMIN) { $('app').innerHTML = '<div class="empty">Admin only.</div>'; return; }
   const list = PLAT.map(s => Object.assign({}, s));
   const draw = () => {
@@ -745,7 +874,8 @@ function oversHTML() {
 }
 function squadsHTML() {
   const used = {}; M.innings.forEach((inn, k) => { const s = inningsStats(M, k); Object.keys(s.bat).forEach(n => used[n] = 1); Object.keys(s.bowl).forEach(n => used[n] = 1); });
-  const col = key => `<div class="card"><div class="ihead" style="border-radius:10px;margin:-4px -4px 8px">${esc(team(M, key).name)}<span>${team(M, key).players.length} players</span></div><ol>${team(M, key).players.map(n => `<li>${esc(n)}${used[n] ? '' : ' <span class="small muted">· yet to play</span>'}</li>`).join('')}</ol></div>`;
+  const uidOf = key => { const o = {}; Object.entries(team(M, key).pids || {}).forEach(([u, n]) => o[n] = u); return o; };
+  const col = key => { const U = uidOf(key); return `<div class="card"><div class="ihead" style="border-radius:10px;margin:-4px -4px 8px">${esc(team(M, key).name)}<span>${team(M, key).players.length} players</span></div><ol>${team(M, key).players.map(n => `<li>${U[n] ? `<a class="plink" href="?p=${esc(U[n])}">${esc(n)}</a><span class="rg">🏏 PROFILE</span>` : esc(n)}${used[n] ? '' : ' <span class="small muted">· yet to play</span>'}</li>`).join('')}</ol></div>`; };
   return `<div class="sq">${col('A')}${col('B')}</div>`;
 }
 function infoHTML() {
@@ -948,18 +1078,19 @@ function finishMatch() {
 
 /* ================= BOOT ================= */
 let listUnsub = null, liveUnsub = null;
+const homeIdle = () => !MID && !viewId && !params.get('admin') && !PAGE && !$('nmF') && !$('pfF') && !$('plF');
 function listen() {
   if (liveUnsub) liveUnsub(); if (listUnsub) { listUnsub(); listUnsub = null; }
-  liveUnsub = onSnapshot(query(collection(db, 'matches'), where('status', '==', 'live')), s => { LIVE = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20); if (!MID && !viewId && !params.get('admin')) home(); else drawTicker(); }, () => { });
-  if (USER) listUnsub = onSnapshot(query(collection(db, 'matches'), where('ownerId', '==', USER.uid)), s => { LIST = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.createdAt - a.createdAt); if (!MID && !viewId && !params.get('admin')) home(); else drawTicker(); }, () => { });
+  liveUnsub = onSnapshot(query(collection(db, 'matches'), where('status', '==', 'live')), s => { LIVE = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20); if (homeIdle()) home(); else drawTicker(); }, () => { });
+  if (USER) listUnsub = onSnapshot(query(collection(db, 'matches'), where('ownerId', '==', USER.uid)), s => { LIST = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.createdAt - a.createdAt); if (homeIdle()) home(); else drawTicker(); }, () => { });
 }
-onSnapshot(doc(db, 'config', 'sponsors'), s => { PLAT = s.exists() ? (s.data().list || []) : []; if (params.get('admin') || !AUTHREADY) return; if (!MID && !viewId) { if ($('app') && !$('nmF') && !$('pfF')) home(); } else if (M && !$('dlg').classList.contains('on')) renderMatch(); }, () => { });
+onSnapshot(doc(db, 'config', 'sponsors'), s => { PLAT = s.exists() ? (s.data().list || []) : []; if (params.get('admin') || PAGE || !AUTHREADY) return; if (!MID && !viewId) { if ($('app') && homeIdle()) home(); } else if (M && !$('dlg').classList.contains('on')) renderMatch(); }, () => { });
 if (firebaseConfig.apiKey.startsWith('PASTE')) { $('app').innerHTML = '<div class="empty">CrickSetu is not connected yet. Paste your Firebase config at the top of index.html.</div>'; }
 else {
   onAuthStateChanged(auth, async u => { USER = u; PROFILE = null;
     ISADMIN = false;
-    if (u) { try { const p = await getDoc(doc(db, 'users', u.uid)); PROFILE = p.exists() ? p.data() : null; } catch (e) { } try { ISADMIN = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch (e) { } }
-    AUTHREADY = true; setWho(); listen(); if (params.get('admin')) { adminView(); return; } if (viewId) { if (!MID) openMatch(viewId); else if (M) renderMatch(); } else home(); });
+    if (u) { try { const p = await getDoc(doc(db, 'users', u.uid)); PROFILE = p.exists() ? p.data() : null; } catch (e) { } try { ISADMIN = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch (e) { } try { const pp = await getDoc(doc(db, 'players', u.uid)); MYPLAYER = pp.exists() ? pp.data() : null; } catch (e) { } } else MYPLAYER = null;
+    AUTHREADY = true; setWho(); listen(); if (params.get('admin')) { adminView(); return; } PAGE = params.get('p') ? 'player' : params.get('reg') ? 'reg' : ''; if (PAGE === 'player') { playerPage(params.get('p')); return; } if (PAGE === 'reg') { regRoute(); return; } if (viewId) { if (!MID) openMatch(viewId); else if (M) renderMatch(); } else home(); });
 }
 addEventListener('popstate', () => location.reload());
 </script>
